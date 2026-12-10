@@ -36,7 +36,16 @@ if (is.null(settings$mediator_pathway) || is.null(settings$outcome_pathways)) {
     wide <- scores %>% filter(pathway %in% requested) %>% pivot_longer(-pathway, names_to = "sample_id", values_to = "score") %>% pivot_wider(names_from = pathway, values_from = score) %>% left_join(metadata %>% tibble::rownames_to_column("metadata_row") %>% select(-metadata_row), by = "sample_id")
     wide$treatment <- as.numeric(factor(wide[[factor_name]], levels = c(denominator, numerator))) - 1
     wide$mediator <- wide[[settings$mediator_pathway]]
-    wide$outcome <- rowMeans(wide[, unlist(settings$outcome_pathways), drop = FALSE], na.rm = TRUE)
+    # Several outcome pathways are averaged into ONE composite outcome and fitted
+    # as a single model. That is easy to miss from the config, and it silently
+    # cancels pathways that move in opposite directions, so say so out loud.
+    outcome_names <- unlist(settings$outcome_pathways)
+    wide$outcome <- rowMeans(wide[, outcome_names, drop = FALSE], na.rm = TRUE)
+    if (length(outcome_names) > 1L) {
+      warnings <- c(warnings, sprintf(
+        "mediation: %d outcome pathways were averaged into one composite outcome and fitted as a single model, not tested separately. Pathways moving in opposite directions cancel in the composite; list one outcome pathway to test one pathway.",
+        length(outcome_names)))
+    }
     input <- wide
     minimum_n <- if (is.null(settings$minimum_recommended_samples)) 20L else as.integer(settings$minimum_recommended_samples)
     if (nrow(wide) < minimum_n) warnings <- c(warnings, sprintf("Mediation n=%d is below the configured recommended minimum n=%d; estimates are exploratory.", nrow(wide), minimum_n))
@@ -46,7 +55,7 @@ if (is.null(settings$mediator_pathway) || is.null(settings$outcome_pathways)) {
       simulations <- if (is.null(settings$simulations)) 2000L else as.integer(settings$simulations)
       fit <- mediation::mediate(mediator_model, outcome_model, treat = "treatment", mediator = "mediator", boot = FALSE, sims = simulations)
       summary <- summary(fit)
-      result <- list(contrast_id = args[["contrast-id"]], status = "fit", mediator_pathway = settings$mediator_pathway, outcome_pathways = unlist(settings$outcome_pathways), samples = nrow(wide), simulations = simulations, acme = unname(summary$d.avg), acme_p = unname(summary$d.avg.p), ade = unname(summary$z.avg), ade_p = unname(summary$z.avg.p), total_effect = unname(summary$tau.coef), total_effect_p = unname(summary$tau.p), proportion_mediated = unname(summary$n.avg), proportion_mediated_p = unname(summary$n.avg.p))
+      result <- list(contrast_id = args[["contrast-id"]], status = "fit", mediator_pathway = settings$mediator_pathway, outcome_pathways = paste(outcome_names, collapse = ";"), samples = nrow(wide), simulations = simulations, acme = unname(summary$d.avg), acme_p = unname(summary$d.avg.p), ade = unname(summary$z.avg), ade_p = unname(summary$z.avg.p), total_effect = unname(summary$tau.coef), total_effect_p = unname(summary$tau.p), proportion_mediated = unname(summary$n.avg), proportion_mediated_p = unname(summary$n.avg.p))
     } else {
       result$status <- "package_unavailable"; warnings <- c(warnings, "The mediation package was unavailable; no model was fit.")
     }
