@@ -1,15 +1,15 @@
 #!/usr/bin/env Rscript
-# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
-# │ STAGE:     10_figures / publication.R
-# │ WHAT:      Publication-grade figure panels (heatmaps, volcano, boxplots)
-# │ WHY:       Renders manuscript-ready figures with study-specific gene panels,
-# │            program annotations, and expected-direction validation
-# │ HOW:       Reads hypothesis_panels.yaml; generates annotated heatmaps + volcano + program boxplots
-# │ INPUTS:    qc/vst.rds, samples.tsv, annotation.tsv, contrasts.tsv, de/de_results.tsv, hypothesis_panels.yaml
-# │ PRODUCES:  publication/contrast_id/{panel_id}_{heatmap,volcano,boxplots}.{pdf,png}
-# │ CALLED BY: rule contrast_publication (workflow/rules/publication.smk)
-# │ ENV:       workflow/envs/r.yaml
-# └─────────────────────────────────────────────────────────────────
+# â”Œâ”€ TIFZORET STAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â”‚ STAGE:     10_figures / publication.R
+# â”‚ WHAT:      Publication-grade figure panels (heatmaps, volcano, boxplots)
+# â”‚ WHY:       Renders manuscript-ready figures with study-specific gene panels,
+# â”‚            program annotations, and expected-direction validation
+# â”‚ HOW:       Reads hypothesis_panels.yaml; generates annotated heatmaps + volcano + program boxplots
+# â”‚ INPUTS:    qc/vst.rds, samples.tsv, annotation.tsv, contrasts.tsv, de/de_results.tsv, hypothesis_panels.yaml
+# â”‚ PRODUCES:  publication/contrast_id/{panel_id}_{heatmap,volcano,boxplots}.{pdf,png}
+# â”‚ CALLED BY: rule contrast_publication (workflow/rules/publication.smk)
+# â”‚ ENV:       workflow/envs/r.yaml
+# â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 script_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)[1]
 script_path <- normalizePath(sub("^--file=", "", script_arg), mustWork = TRUE)
@@ -217,7 +217,7 @@ render_de_heatmap <- function(row_mode, stem, title, width, height) {
     use_raster = FALSE,
     heatmap_legend_param = list(
       at = c(-z_limit, 0, z_limit),
-      labels = c(sprintf("−%.1f", z_limit), "0", sprintf("%.1f", z_limit)),
+      labels = c(sprintf("-%.1f", z_limit), "0", sprintf("%.1f", z_limit)),
       direction = if (direct_mode) "horizontal" else "vertical",
       title_gp = grid::gpar(fontface = "bold", fontsize = 7.5, col = NAVY),
       labels_gp = grid::gpar(fontsize = 7, col = NAVY),
@@ -272,7 +272,7 @@ program_color_overrides <- panel_cfg$gsea_program_colors
 program_default_palette <- c("#D56A24", "#B66A9C", "#2E9C76", "#397EAF", "#B5892E", "#6F7D87")
 
 cond_display <- function(value) {
-  ifelse(!is.na(value) & nchar(value) > 1 & value == toupper(value), value, stringr::str_to_title(value))
+  stringr::str_replace(as.character(value), "^[:lower:]", toupper)
 }
 
 program_rows <- list()
@@ -307,7 +307,6 @@ program_h_row_labels <- setNames(as.character(program_h_def$gene_symbol), progra
 # Natural sample order: denominator replicates first, then numerator replicates.
 h_samples <- colnames(expression)
 h_sample_order <- h_samples[order(factor(metadata[h_samples, factor_name], levels = c(denominator, numerator)), h_samples)]
-h_sample_labels <- setNames(sample_display_labels(h_sample_order, metadata[h_sample_order, factor_name]), h_sample_order)
 h_fill <- condition_palette(cfg, c(denominator, numerator))
 
 # Per-gene row z-scores over the displayed samples (unclamped; the fill scale
@@ -336,19 +335,17 @@ program_h_forest <- program_h_def %>%
 forest_fill <- c(numerator = unname(h_fill[numerator]), denominator = unname(h_fill[denominator]), ns = "white")
 
 # Persist the exact per-gene effect-size values drawn in the forest (Source Data
-# for the right half of the panel): shrunken log2FC, its SE, the 95% CI drawn as
+# for the right half of the panel): the supplied log2FC, its SE, the interval drawn as
 # the segment, the FDR value, and the FDR-class that colours the point.
 readr::write_tsv(program_h_forest, file.path(dirs$tables, "program_effects_forest_displayed.tsv"), na = "NA")
 
 # Condition bar over the heatmap columns.
 h_condition_bar <- data.frame(
   sample_id = factor(h_sample_order, levels = h_sample_order),
-  condition = factor(metadata[h_sample_order, factor_name], levels = c(denominator, numerator)),
-  sample_label = unname(h_sample_labels[h_sample_order])
+  condition = factor(metadata[h_sample_order, factor_name], levels = c(denominator, numerator))
 ) %>%
   ggplot(aes(sample_id, 1, fill = condition)) +
   geom_tile(colour = "white", linewidth = 0.45) +
-  geom_text(aes(label = sample_label), colour = NAVY, size = 2.45, fontface = "bold") +
   scale_fill_manual(values = h_fill, breaks = c(denominator, numerator), drop = FALSE) +
   scale_x_discrete(expand = c(0, 0)) +
   labs(title = "Sample expression", x = NULL, y = NULL) +
@@ -357,7 +354,7 @@ h_condition_bar <- data.frame(
 
 # Left programme colour strip with wrapped block labels.
 program_strip_labels <- program_h_def %>% group_by(program) %>% slice(ceiling(dplyr::n() / 2)) %>% ungroup() %>%
-  mutate(row_id = factor(row_id, levels = rev(program_h_levels_row)), program_label = stringr::str_replace(as.character(program), " ", "\n"))
+  mutate(row_id = factor(row_id, levels = rev(program_h_levels_row)), program_label = stringr::str_wrap(as.character(program), width = 14))
 program_strip_plot <- program_h_def %>% mutate(row_id = factor(row_id, levels = rev(program_h_levels_row))) %>%
   ggplot(aes(1, row_id, fill = program)) +
   geom_tile(width = 1, height = 1, colour = NA) +
@@ -368,17 +365,17 @@ program_strip_plot <- program_h_def %>% mutate(row_id = factor(row_id, levels = 
   scale_y_discrete(expand = expansion(add = 0)) +
   coord_cartesian(xlim = c(0.5, 1.5), expand = FALSE) +
   theme_void(base_family = "sans") +
-  theme(legend.position = "none", panel.spacing.y = grid::unit(1.8, "mm"), strip.text.y = element_blank(), strip.background.y = element_blank(), plot.margin = margin(0, 0, 28, 0))
+  theme(legend.position = "none", panel.spacing.y = grid::unit(1.8, "mm"), strip.text.y = element_blank(), strip.background.y = element_blank(), plot.margin = margin(0, 0, 4, 0))
 
 program_heat <- ggplot(program_h_long, aes(sample_id, row_id, fill = row_z_score)) +
   geom_tile(colour = "white", linewidth = 0.28) +
   facet_grid(rows = vars(program), scales = "free_y", space = "free_y") +
-  scale_x_discrete(labels = h_sample_labels, expand = c(0, 0)) +
+  scale_x_discrete(expand = c(0, 0)) +
   scale_y_discrete(labels = program_h_row_labels, expand = expansion(add = 0)) +
   scale_fill_gradient2(low = "#356D9A", mid = "#F8F7F3", high = "#C94F4F", midpoint = 0, limits = c(-cfg$figures$de$z_limit, cfg$figures$de$z_limit), oob = scales::squish, name = "Row\nz-score") +
   labs(x = NULL, y = NULL) +
   theme_publication(8.2) +
-  theme(panel.grid = element_blank(), panel.spacing.y = grid::unit(1.8, "mm"), axis.text.x = element_blank(), axis.ticks.x = element_blank(), axis.text.y = element_text(face = "italic", size = 7.0), strip.background.y = element_blank(), strip.text.y = element_blank(), legend.position = "bottom", legend.direction = "horizontal") +
+  theme(panel.grid = element_blank(), panel.spacing.y = grid::unit(1.8, "mm"), axis.text.x = element_text(angle = 55, hjust = 1, size = 6.5), axis.ticks.x = element_blank(), axis.text.y = element_text(face = "italic", size = 7.0), strip.background.y = element_blank(), strip.text.y = element_blank(), legend.position = "bottom", legend.direction = "horizontal") +
   guides(fill = guide_colourbar(title.position = "left", title.hjust = 0.5, barheight = grid::unit(3, "mm"), barwidth = grid::unit(32, "mm"), ticks.colour = NAVY, frame.colour = NA))
 
 forest_title <- paste(cond_display(numerator), "vs", cond_display(denominator))
@@ -391,23 +388,23 @@ program_forest <- ggplot(program_h_forest, aes(y = row_id)) +
   geom_segment(aes(x = ci_low, xend = ci_high, yend = row_id), linewidth = 0.7, colour = "#52636F") +
   geom_point(aes(x = log2_fold_change, fill = point_class), shape = 21, size = 2.5, stroke = 0.55, colour = "#33434E") +
   facet_grid(rows = vars(program), scales = "free_y", space = "free_y") +
-  scale_y_discrete(expand = expansion(add = 0)) +
+  scale_y_discrete(expand = expansion(add = 0.5)) +
   scale_x_continuous(expand = expansion(mult = c(0.03, 0.04))) +
   scale_fill_manual(values = forest_fill, guide = "none") +
-  labs(x = "Shrunken log2 fold-change (95% CI)", y = NULL) +
+  labs(x = "Log2 fold change (95% interval)", y = NULL) +
   theme_publication(8.2) +
-  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = LIGHT_GREY, linewidth = 0.3), panel.spacing.y = grid::unit(1.8, "mm"), axis.text.y = element_blank(), axis.ticks.y = element_blank(), strip.text.y = element_blank(), strip.background.y = element_blank(), legend.position = "none", plot.margin = margin(0, 5, 28, 0))
+  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = LIGHT_GREY, linewidth = 0.3), panel.spacing.y = grid::unit(1.8, "mm"), axis.text.y = element_blank(), axis.ticks.y = element_blank(), strip.text.y = element_blank(), strip.background.y = element_blank(), legend.position = "none", plot.margin = margin(0, 5, 4, 0))
 
-program_h_header <- (plot_spacer() | h_condition_bar | program_forest_header) + plot_layout(widths = c(0.35, 1.35, 1))
-program_h_body <- (program_strip_plot | program_heat | program_forest) + plot_layout(widths = c(0.35, 1.35, 1))
-integrated <- (program_h_header / program_h_body) +
-  plot_layout(heights = c(0.05, 1)) +
+integrated <- wrap_plots(plot_spacer(), h_condition_bar, program_forest_header,
+                         program_strip_plot, program_heat, program_forest,
+                         ncol = 3, widths = c(0.35, 1.35, 1), heights = c(0.05, 1)) +
   plot_annotation(
     title = "Curated gene programs: expression patterns and differential effects",
-    subtitle = "Genes are grouped by program; filled effect-size points denote FDR < 0.05",
+    subtitle = sprintf("Genes grouped by program. Filled effect-size points denote FDR < %g.", cfg$figures$de$fdr),
     theme = theme(plot.title = element_text(face = "bold", size = 13, colour = NAVY), plot.subtitle = element_text(size = 9, colour = MID_GREY))
   )
-save_plot_pair(integrated, file.path(dirs$figures, "program_integrated"), 10.4, 12.4)
+integrated_height <- max(4.8, 2.5 + 0.24 * nrow(program_h_def) + 0.10 * length(program_h_levels))
+save_plot_pair(integrated, file.path(dirs$figures, "program_integrated"), 10.4, integrated_height)
 
 # ---------------------------------------------------------------------------
 # Panel I: per-program violin blocks, bounded to the curated gsea_programs.
@@ -420,7 +417,7 @@ save_plot_pair(integrated, file.path(dirs$figures, "program_integrated"), 10.4, 
 # many genes pass FDR. Gene repeats across programs are kept (e.g. Mylk in both
 # contractile and calcium). Significance is the DESeq2 adjusted p-value -- the
 # same statistic as the volcano and heatmaps -- not a separately re-run test.
-# Every animal is drawn as a point atop a descriptive violin (n = 3/group).
+# Every animal is drawn as a point atop a descriptive violin.
 violin_def <- program_h_def %>%
   left_join(
     de %>% distinct(gene_symbol, .keep_all = TRUE) %>% select(gene_symbol, adjusted_p_value),
@@ -510,7 +507,11 @@ block_weights <- vapply(program_h_levels, function(lbl) {
 violin_plot <- wrap_plots(violin_blocks, ncol = 1, heights = block_weights) +
   plot_annotation(
     title = paste0(forest_title, ": gene-level expression across the curated programs"),
-    subtitle = "One point per animal; diamonds show means; brackets denote DESeq2 FDR: * < 0.05  ** < 0.01  *** < 0.001. Violin envelopes are descriptive (n = 3/group).",
+    subtitle = sprintf(
+      "%s (n = %d), %s (n = %d). Points show samples, diamonds show means. DESeq2 FDR: * < 0.05  ** < 0.01  *** < 0.001.",
+      cond_display(denominator), sum(metadata[h_sample_order, factor_name] == denominator),
+      cond_display(numerator), sum(metadata[h_sample_order, factor_name] == numerator)
+    ),
     theme = theme(plot.title = element_text(face = "bold", size = 13, colour = NAVY), plot.subtitle = element_text(size = 8.5, colour = MID_GREY))
   )
 total_weight <- sum(block_weights)
