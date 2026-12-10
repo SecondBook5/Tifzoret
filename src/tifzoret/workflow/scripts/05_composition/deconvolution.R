@@ -31,12 +31,35 @@ suppressPackageStartupMessages({
 })
 
 # Okabe-Ito qualitative palette (colourblind-safe); cell types are assigned hues
-# in signature-column order and cycled only if a signature declares more than
-# eight cell types (rare for a curated signature).
+# in signature-column order.
 CELL_TYPE_PALETTE <- c(
   "#E69F00", "#56B4E9", "#009E73", "#F0E442",
   "#0072B2", "#D55E00", "#CC79A7", "#7A7A7A"
 )
+
+# A signature with more than eight cell types used to wrap round the palette with
+# a plain modulo, which gave two different cell types exactly the same fill and no
+# way to tell them apart in the stack or the legend. Each further cycle now darkens
+# and desaturates the base hues a step, so every cell type keeps a distinct colour
+# while the first eight stay exactly Okabe-Ito.
+extend_cell_type_palette <- function(base, n) {
+  if (n <= length(base)) {
+    return(base[seq_len(n)])
+  }
+  cycles <- ceiling(n / length(base))
+  hsv_base <- grDevices::rgb2hsv(grDevices::col2rgb(base))
+  shades <- lapply(seq_len(cycles) - 1L, function(k) {
+    if (k == 0L) {
+      return(base)
+    }
+    grDevices::hsv(
+      h = hsv_base["h", ],
+      s = pmin(1, pmax(0.12, hsv_base["s", ] * (1 - 0.22 * k) + 0.06 * k)),
+      v = pmax(0.32, hsv_base["v", ] * (1 - 0.28 * k))
+    )
+  })
+  unlist(shades, use.names = FALSE)[seq_len(n)]
+}
 
 args <- parse_cli(c("project-config", "counts", "samples", "annotation", "signature", "outdir"))
 cfg <- read_project(args[["project-config"]])
@@ -161,7 +184,7 @@ plot_table <- fractions_long %>%
     cell_type = factor(cell_type, levels = cell_types)
   )
 cell_type_colours <- stats::setNames(
-  CELL_TYPE_PALETTE[(seq_along(cell_types) - 1L) %% length(CELL_TYPE_PALETTE) + 1L],
+  extend_cell_type_palette(CELL_TYPE_PALETTE, length(cell_types)),
   cell_types
 )
 
