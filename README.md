@@ -13,6 +13,8 @@ Tifzoret is a configuration-driven, end-to-end downstream bulk RNA-seq workflow.
 
 The stable v1 target is mouse. The analysis contracts are species-neutral, and the human provider implementation is already exercised at the schema boundary while parity fixtures are completed.
 
+For the graphical interface, see the [study workspace guide](docs/study-workspace.md). It covers setup, exploration, figure export, storage, and the source code behind each view.
+
 ## Who this is for
 
 Tifzoret serves two audiences from the same engine:
@@ -39,6 +41,8 @@ Tifzoret serves two audiences from the same engine:
 - complete checksummed provenance and numerical run verification.
 
 Cell-state results are relative signature/composition scores, not estimated cell fractions. Regulatory, co-expression, and STRING association edges remain explicitly distinguished.
+
+Open **BAM genetics audits** in the [study workspace](docs/study-workspace.md#start-a-genetics-audit-from-core-bams) to run a background audit from core BAMs. Cohort genetics is also available through `tifzoret genetics`. It uses aligned sequencing data to evaluate genetic background, contrast safety, and allele-specific evidence. See the [genetics command reference](docs/cli.md#cohort-genetics).
 
 ## How it works
 

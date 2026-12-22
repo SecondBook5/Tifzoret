@@ -10,6 +10,7 @@ needed.
 
 | Document | Read it for |
 |----------|-------------|
+| [study-workspace.md](study-workspace.md) | Open the browser workspace, understand storage, and find the code responsible for each feature. |
 | [authoring-a-study.md](authoring-a-study.md) | **Start here** — how to write the config that defines a study and spin up a new paper repo. |
 | [engine-map.md](engine-map.md) | The ordered stage index — entry point through 36 analysis stages, organized by phase. |
 | [walkthrough.md](walkthrough.md) | A single narrated trace of one run from `tifzoret run` to `manifest.json`. |
@@ -21,3 +22,5 @@ needed.
 | [figures.md](figures.md) | The hypothesis-driven figure system: panel constructors, variants, recipes. |
 | [migration.md](migration.md) | Moving an existing project onto the engine and verifying it reproduces prior results. |
 | [troubleshooting.md](troubleshooting.md) | Common failures and how to resolve them. |
+
+For cohort genetics, start with the [operator commands](cli.md#cohort-genetics) or [follow the execution path in the code](architecture.md#following-a-genetics-run).

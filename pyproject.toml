@@ -45,6 +45,8 @@ Documentation = "https://github.com/SecondBook5/Tifzoret"
 Issues = "https://github.com/SecondBook5/Tifzoret/issues"
 
 [project.optional-dependencies]
+genetics = ["click>=8.1", "rich>=13", "pandas>=2", "snakemake>=8,<10"]
+ui = ["flask>=3.1,<4", "gunicorn>=23", "pandas>=2,<4"]
 workflow = ["snakemake>=8,<10", "scipy", "numpy"]
 test = ["pytest>=8", "build>=1.2", "ruff==0.8.6"]
 
@@ -55,7 +57,11 @@ tifzoret = "tifzoret.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"tifzoret.genetics" = ["_bundled/**/*", "_bundled/LICENSE"]
 tifzoret = [
+  "web_assets/*",
+  "web_assets/fonts/*",
+  "web/templates/*.html",
   "schemas/*.yaml",
   "templates/*/*",
   "data/deconvolution/*.tsv",
