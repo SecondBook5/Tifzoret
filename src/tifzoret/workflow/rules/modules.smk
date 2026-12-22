@@ -71,6 +71,8 @@ rule contrast_pathways:
             RESULTS / "families" / FAMILY_OF_ESTIMAND[wildcards.contrast_id] / "family_summary.json"
         ),
         script=str(WORKFLOW_ROOT / "scripts" / "04_enrichment" / "pathways.R"),
+        curve_style=str(WORKFLOW_ROOT / "scripts" / "04_enrichment" / "curve_style.R"),
+        score_heatmap=str(WORKFLOW_ROOT / "scripts" / "04_enrichment" / "score_heatmap.R"),
         utils=UTILS_R
     output:
         fgsea=analysis("pathways", "tables/fgsea.tsv"),

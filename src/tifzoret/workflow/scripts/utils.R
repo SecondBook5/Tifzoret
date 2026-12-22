@@ -294,14 +294,25 @@ save_plot_pair <- function(plot, stem, width, height, dpi = 300) {
 save_complexheatmap_pair <- function(ht, stem, width, height, dpi = 300,
                                      heatmap_legend_side = "right",
                                      annotation_legend_side = "right",
-                                     merge_legends = FALSE) {
+                                     merge_legends = FALSE, caption = NULL, title = NULL) {
   dir.create(dirname(stem), recursive = TRUE, showWarnings = FALSE)
-  render <- function() ComplexHeatmap::draw(
-    ht,
-    heatmap_legend_side = heatmap_legend_side,
-    annotation_legend_side = annotation_legend_side,
-    merge_legends = merge_legends
-  )
+  render <- function() {
+    opts <- list(object = ht, heatmap_legend_side = heatmap_legend_side,
+                 annotation_legend_side = annotation_legend_side, merge_legends = merge_legends)
+    if (!is.null(title)) {
+      opts$column_title <- title
+      opts$column_title_gp <- grid::gpar(fontface = "bold", fontsize = 10, col = NAVY)
+    }
+    if (length(caption)) {
+      opts$padding <- grid::unit(c(6 + 3.8 * length(caption), 3, 3, 3), "mm")
+    }
+    result <- do.call(ComplexHeatmap::draw, opts)
+    if (length(caption)) {
+      grid::grid.text(paste(caption, collapse = "\n"), x = grid::unit(4, "mm"), y = grid::unit(3, "mm"),
+                      just = c("left", "bottom"), gp = grid::gpar(fontsize = 8, col = NAVY))
+    }
+    result
+  }
   grDevices::cairo_pdf(paste0(stem, ".pdf"), width = width, height = height, bg = "white")
   drawn <- render(); grDevices::dev.off()
   grDevices::png(paste0(stem, ".png"), width = width, height = height,

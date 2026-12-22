@@ -151,3 +151,9 @@ The ten phases form a dependency chain:
 - **10_figures** assembles publication panels, the HTML report, and release provenance.
 
 Every stage is reusable: the same scripts serve all contrasts, and the same engine serves all studies.
+
+### Interactive pathway figure exports
+
+The pathway stage and browser export share [curve_style.R](../src/tifzoret/workflow/scripts/04_enrichment/curve_style.R), which builds the running enrichment curve and publication layout. When a scientist selects a pathway, [export_curve.R](../src/tifzoret/workflow/scripts/04_enrichment/export_curve.R) reads the saved ranks, membership, and enrichment result, adds the supplied audit caption, and renders the selected figure. This export can run without refitting the study.
+
+The pathway activity view opens the run’s registered `gsva_heatmap` PDF and PNG. When a scientist requests a single pathway, the engine reads that row from the interaction’s saved sample scores and uses the same Figure 1F renderer as the batch stage. The selection carries the four model groups, score scale and audit caption into the export. [score_heatmap.R](../src/tifzoret/workflow/scripts/04_enrichment/score_heatmap.R) · [export_score_heatmap.R](../src/tifzoret/workflow/scripts/04_enrichment/export_score_heatmap.R)
