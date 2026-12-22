@@ -227,6 +227,14 @@ Every rendered constructor declares PDF, PNG, and displayed-data artifacts. The 
 | [migration.md](docs/migration.md) | Moving an existing project onto the engine and verifying prior results. |
 | [troubleshooting.md](docs/troubleshooting.md) | Common failures and how to resolve them. |
 
+## Contributing and support
+
+Problems and questions go to [the issue tracker](https://github.com/SecondBook5/Tifzoret/issues);
+[troubleshooting.md](docs/troubleshooting.md) covers the common failures first.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the development install, the checks CI
+runs, and the conventions the tests enforce. Participation is governed by the
+[code of conduct](CODE_OF_CONDUCT.md).
+
 ## Citation
 
 If you use Tifzoret, please cite the release you used. Each release is archived at Zenodo:

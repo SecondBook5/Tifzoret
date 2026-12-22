@@ -14,6 +14,8 @@ _SCAN_DIRS = ("src", "docs", "tests")
 _ROOT_FILES = (
     "README.md",
     "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
     "pyproject.toml",
     "MANIFEST.in",
     "environment.yaml",
