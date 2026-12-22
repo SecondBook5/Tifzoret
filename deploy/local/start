@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+export WORKSPACE_RUNTIME="$HOME/.local/share/tifzoret-ui"
+export PATH="$WORKSPACE_RUNTIME/venv/bin:$HOME/micromamba/envs/tifzoret-r/bin:/usr/local/bin:/usr/bin:/bin"
+# Use the engine's R packages throughout the run, including its Cairo graphics stack.
+export R_LIBS_USER="$HOME/micromamba/envs/tifzoret-r/lib/R/library"
+export TIFZORET_PREPROVISIONED=1
+cd "$(dirname "$(realpath "$0")")/../.."
+gunicorn --bind "unix:$WORKSPACE_RUNTIME/app.sock" --workers 2 --timeout 300 tifzoret.study_ui:app >>"$WORKSPACE_RUNTIME/flask.log" 2>&1 &
+worker=$!
+trap 'kill "$worker" 2>/dev/null || true' EXIT
+/usr/sbin/apache2 -f "$PWD/deploy/local/apache.conf" -DFOREGROUND
