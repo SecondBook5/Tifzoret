@@ -22,6 +22,9 @@ _ROOT_FILES = (
     "MANIFEST.in",
     "environment.yaml",
     "CITATION.cff",
+    # The container definitions ship with the engine and are read before it runs.
+    "Dockerfile",
+    "Apptainer.def",
 )
 # Only text/code/config suffixes are scanned. Data suffixes (.tsv/.gmt/.csv/.txt)
 # are deliberately excluded: shipped reference matrices (e.g. the deconvolution
