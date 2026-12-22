@@ -318,7 +318,7 @@ complexheatmap_order <- function(order_value) {
 }
 
 read_counts_contract <- function(path) {
-  tab <- readr::read_tsv(path, show_col_types = FALSE, progress = FALSE)
+  tab <- readr::read_tsv(path, col_types = readr::cols(gene_id = readr::col_character()), progress = FALSE)
   ids <- tab$gene_id
   mat <- as.matrix(tab[, setdiff(names(tab), "gene_id"), drop = FALSE])
   if (all(is.na(mat))) stop("count matrix contains no non-NA values", call. = FALSE)
@@ -400,7 +400,8 @@ make_deseq_dataset <- function(cfg, counts_path, counts, metadata, design_formul
 
 
 read_annotation_contract <- function(path) {
-  tab <- readr::read_tsv(path, show_col_types = FALSE, progress = FALSE)
+  tab <- readr::read_tsv(path, col_types = readr::cols(gene_id = readr::col_character(),
+                                                      gene_symbol = readr::col_character()), progress = FALSE)
   tab <- tab[!duplicated(tab$gene_id), , drop = FALSE]
   tab$gene_symbol[is.na(tab$gene_symbol) | tab$gene_symbol == ""] <- tab$gene_id[is.na(tab$gene_symbol) | tab$gene_symbol == ""]
   tab
