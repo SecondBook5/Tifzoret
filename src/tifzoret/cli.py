@@ -93,11 +93,21 @@ def _snakemake(args: argparse.Namespace, dry_run: bool, targets: tuple[str, ...]
         str(snakefile),
         "--configfile",
         str(project.config_path),
-        "--cores",
-        str(args.cores),
         "--rerun-incomplete",
         "--printshellcmds",
     ]
+    # A compute-environment profile carries the executor, job limit and default
+    # resources, so it owns concurrency. --cores is sent when the caller asked for
+    # a number, and otherwise only without a profile, where one core is the local
+    # default. Forcing --cores alongside a profile would override whatever the
+    # profile says about local execution.
+    profile = getattr(args, "profile", None)
+    if profile:
+        command.extend(["--profile", str(profile)])
+    if args.cores is not None:
+        command.extend(["--cores", str(args.cores)])
+    elif not profile:
+        command.extend(["--cores", "1"])
     if not args.no_conda:
         command.append("--use-conda")
         if getattr(args, "conda_prefix", None):
@@ -311,7 +321,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     prepare_parser = commands.add_parser("prepare", help="validate and materialize canonical inputs only")
     prepare_parser.add_argument("project")
-    prepare_parser.add_argument("--cores", type=int, default=1)
+    prepare_parser.add_argument("--cores", type=int, default=None)
+    prepare_parser.add_argument(
+        "--profile",
+        default=None,
+        help=(
+            "Snakemake compute-environment profile: a name, a directory or a "
+            "config file carrying the executor, job limit and default resources "
+            "for a cluster. Snakemake also reads SNAKEMAKE_PROFILE."
+        ),
+    )
     prepare_parser.add_argument("--snakemake", default="snakemake")
     prepare_parser.add_argument("--no-conda", action="store_true")
     prepare_parser.add_argument(
@@ -326,7 +345,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     report_parser = commands.add_parser("report", help="build the navigable HTML report")
     report_parser.add_argument("project")
-    report_parser.add_argument("--cores", type=int, default=1)
+    report_parser.add_argument("--cores", type=int, default=None)
+    report_parser.add_argument(
+        "--profile",
+        default=None,
+        help=(
+            "Snakemake compute-environment profile: a name, a directory or a "
+            "config file carrying the executor, job limit and default resources "
+            "for a cluster. Snakemake also reads SNAKEMAKE_PROFILE."
+        ),
+    )
     report_parser.add_argument("--snakemake", default="snakemake")
     report_parser.add_argument("--no-conda", action="store_true")
     report_parser.add_argument(
@@ -341,7 +369,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     assemble_parser = commands.add_parser("assemble", help="assemble configured publication figures")
     assemble_parser.add_argument("project")
-    assemble_parser.add_argument("--cores", type=int, default=1)
+    assemble_parser.add_argument("--cores", type=int, default=None)
+    assemble_parser.add_argument(
+        "--profile",
+        default=None,
+        help=(
+            "Snakemake compute-environment profile: a name, a directory or a "
+            "config file carrying the executor, job limit and default resources "
+            "for a cluster. Snakemake also reads SNAKEMAKE_PROFILE."
+        ),
+    )
     assemble_parser.add_argument("--snakemake", default="snakemake")
     assemble_parser.add_argument("--no-conda", action="store_true")
     assemble_parser.add_argument(
@@ -372,7 +409,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     figures_build.add_argument("project")
     figures_build.add_argument("--figure-set")
-    figures_build.add_argument("--cores", type=int, default=1)
+    figures_build.add_argument("--cores", type=int, default=None)
+    figures_build.add_argument(
+        "--profile",
+        default=None,
+        help=(
+            "Snakemake compute-environment profile: a name, a directory or a "
+            "config file carrying the executor, job limit and default resources "
+            "for a cluster. Snakemake also reads SNAKEMAKE_PROFILE."
+        ),
+    )
     figures_build.add_argument("--snakemake", default="snakemake")
     figures_build.add_argument("--no-conda", action="store_true")
     figures_build.add_argument(
@@ -418,7 +464,16 @@ def build_parser() -> argparse.ArgumentParser:
         )
         run_parser = commands.add_parser(name, help=help_text)
         run_parser.add_argument("project")
-        run_parser.add_argument("--cores", type=int, default=1)
+        run_parser.add_argument("--cores", type=int, default=None)
+        run_parser.add_argument(
+            "--profile",
+            default=None,
+            help=(
+                "Snakemake compute-environment profile: a name, a directory or a "
+                "config file carrying the executor, job limit and default resources "
+                "for a cluster. Snakemake also reads SNAKEMAKE_PROFILE."
+            ),
+        )
         run_parser.add_argument("--snakemake", default="snakemake")
         run_parser.add_argument("--no-conda", action="store_true")
         run_parser.add_argument(

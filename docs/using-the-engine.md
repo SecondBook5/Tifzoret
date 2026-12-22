@@ -145,6 +145,47 @@ tifzoret run project.yaml --cores 4
 
 Snakemake resumes from the last successful checkpoint. Already-completed stages are skipped; only failed or downstream stages re-run.
 
+**Run on a cluster:**
+
+Every command that runs the workflow takes `--profile`, a Snakemake
+compute-environment profile holding the executor, the job limit and the default
+resources. Snakemake also reads `SNAKEMAKE_PROFILE`, so a site profile set in the
+shell applies without the flag.
+
+```bash
+tifzoret run project.yaml --profile ~/.config/snakemake/slurm
+```
+
+A minimal `config.yaml` in that directory:
+
+```yaml
+executor: slurm
+jobs: 32
+default-resources:
+  mem_mb: 16000
+  runtime: 240
+  slurm_partition: general
+latency-wait: 60
+```
+
+`default-resources` is doing the work here. One rule declares `threads` and none
+declares `mem_mb`, so without a default every job is submitted with whatever the
+partition gives it, which is too little for counting, for the variance-stabilising
+transform over tens of thousands of genes, and for the network stages. Raise a
+single stage with `set-resources` in the same profile rather than lifting the
+default for all of them:
+
+```yaml
+set-resources:
+  materialize_inputs:
+    mem_mb: 48000
+  contrast_wgcna:
+    mem_mb: 64000
+```
+
+With `--profile`, the core count is left to the profile; pass `--cores` as well
+to pin local execution regardless of what the profile says.
+
 **Run only to the HTML report:**
 
 ```bash

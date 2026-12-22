@@ -58,6 +58,15 @@ results came from 0.1.1 should be re-run before any of them is quoted.
   configured profile becomes a preset in the factorial form carrying its own
   organism, pathway collections and genome build, so a preset no longer assumes
   mouse.
+- **`--profile` on every command that runs the workflow**, so a study can be
+  submitted to a scheduler through the CLI instead of only with `--cores` on one
+  machine. It takes a Snakemake compute-environment profile holding the executor,
+  job limit and default resources; Snakemake also reads `SNAKEMAKE_PROFILE`, which
+  already worked but was undocumented. With a profile the CLI no longer forces
+  `--cores`, which would otherwise override what the profile says about local
+  execution. One rule declares `threads` and none declares `mem_mb`, so the guide
+  explains why `default-resources` is not optional on a cluster and how to raise a
+  single stage with `set-resources`.
 - `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`, issue forms that require the log
   and `project.yaml`, and a pull request template listing the contract commands.
 

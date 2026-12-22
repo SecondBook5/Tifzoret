@@ -177,6 +177,11 @@ tifzoret collection validate|run
 
 `prepare` stops at the canonical inputs. `verify` compares candidate TSV artifacts with an external reference using declared tolerances. `assemble` reads `figure_recipe.yaml` and creates a vector multi-panel PDF, review PNG, and placement metadata. Full flag-level detail is in the [CLI reference](docs/cli.md).
 
+Every command that runs the workflow takes `--cores` for one machine or
+`--profile` for a scheduler, the Snakemake compute-environment profile holding
+the executor, job limit and default resources. See
+[Run on a cluster](docs/using-the-engine.md#how-do-i-run-part-of-the-workflow-or-resume-from-a-checkpoint).
+
 ```bash
 tifzoret verify my-study/project.yaml --reference /path/to/golden/results --scope counts
 tifzoret verify my-study/project.yaml --reference /path/to/golden/results

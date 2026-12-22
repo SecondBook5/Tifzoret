@@ -31,7 +31,8 @@ Every command that drives the Snakemake workflow (`prepare`, `dry-run`, `run`,
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--cores N` | `1` | Cores handed to Snakemake. |
+| `--cores N` | `1`, or the profile's | Cores handed to Snakemake. With `--profile` it is sent only when given, so the profile decides local concurrency. |
+| `--profile NAME\|DIR\|FILE` | none, then `$SNAKEMAKE_PROFILE` | Snakemake compute-environment profile: the executor, job limit and default resources for a cluster. See [Run on a cluster](using-the-engine.md#how-do-i-run-part-of-the-workflow-or-resume-from-a-checkpoint). |
 | `--snakemake PATH` | `snakemake` | Snakemake executable to invoke. |
 | `--no-conda` | off | Skip per-rule conda provisioning and run in the current environment (the single-env `environment.yaml` path). Omit it to use `--use-conda` with the pinned per-rule locks. |
 | `--conda-prefix DIR` | `$TIFZORET_CONDA_PREFIX` | Reuse (or build) the per-rule conda environments under `DIR`, so a new study reuses environments an earlier one already built instead of rebuilding them. Ignored with `--no-conda`. |
@@ -64,7 +65,7 @@ Exits `2` on any contract violation.
 ### `prepare`
 
 ```text
-tifzoret prepare <project> [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret prepare <project> [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Run only up to the canonical inputs (counting/annotation) and stop, targeting
@@ -74,7 +75,7 @@ full analysis.
 ### `dry-run`
 
 ```text
-tifzoret dry-run <project> [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret dry-run <project> [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Resolve and print the Snakemake DAG without executing any rule.
@@ -82,7 +83,7 @@ Resolve and print the Snakemake DAG without executing any rule.
 ### `run`
 
 ```text
-tifzoret run <project> [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret run <project> [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Execute the full analysis for the resolved profile, targeting the release
@@ -91,7 +92,7 @@ Execute the full analysis for the resolved profile, targeting the release
 ### `report`
 
 ```text
-tifzoret report <project> [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret report <project> [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Build the navigable `REPORT.html`, running any missing upstream steps.
@@ -99,7 +100,7 @@ Build the navigable `REPORT.html`, running any missing upstream steps.
 ### `assemble`
 
 ```text
-tifzoret assemble <project> [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret assemble <project> [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Assemble the configured multi-panel publication figure(s). Requires
@@ -129,7 +130,7 @@ available variants. `--json` emits the machine-readable catalog.
 ### `figures build`
 
 ```text
-tifzoret figures build <project> [--figure-set NAME] [--cores N] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
+tifzoret figures build <project> [--figure-set NAME] [--cores N] [--profile NAME] [--snakemake PATH] [--no-conda] [--conda-prefix DIR] [--unlock]
 ```
 
 Render the recipe's panels and assemble its figure set(s). With `--figure-set`

@@ -3,7 +3,7 @@ from __future__ import annotations
 import subprocess
 from types import SimpleNamespace
 
-from tifzoret.cli import main
+from tifzoret.cli import build_parser, main
 import yaml
 
 
@@ -155,6 +155,48 @@ def test_no_conda_ignores_the_prefix(monkeypatch, tmp_path):
         monkeypatch, tmp_path, "dry-run", "--no-conda", "--conda-prefix", str(tmp_path / "x")
     )
     assert "--use-conda" not in command and "--conda-prefix" not in command
+
+
+def test_cores_defaults_to_one_with_no_profile(monkeypatch, tmp_path):
+    (command,) = _run_cli_capturing_snakemake(monkeypatch, tmp_path, "dry-run")
+    assert command[command.index("--cores") + 1] == "1"
+    assert "--profile" not in command
+
+
+def test_an_explicit_core_count_is_passed_through(monkeypatch, tmp_path):
+    (command,) = _run_cli_capturing_snakemake(monkeypatch, tmp_path, "dry-run", "--cores", "8")
+    assert command[command.index("--cores") + 1] == "8"
+
+
+def test_a_profile_is_passed_through_and_owns_concurrency(monkeypatch, tmp_path):
+    # A compute-environment profile carries the executor, job limit and default
+    # resources. Forcing --cores alongside it would override what it says about
+    # local execution, so the CLI leaves the core count to the profile.
+    profile = tmp_path / "slurm"
+    (command,) = _run_cli_capturing_snakemake(monkeypatch, tmp_path, "dry-run", "--profile", str(profile))
+    assert command[command.index("--profile") + 1] == str(profile)
+    assert "--cores" not in command
+
+
+def test_an_explicit_core_count_overrides_a_profile(monkeypatch, tmp_path):
+    profile = tmp_path / "slurm"
+    (command,) = _run_cli_capturing_snakemake(
+        monkeypatch, tmp_path, "dry-run", "--profile", str(profile), "--cores", "4"
+    )
+    assert command[command.index("--profile") + 1] == str(profile)
+    assert command[command.index("--cores") + 1] == "4"
+
+
+def test_every_workflow_subcommand_accepts_a_profile():
+    # The scheduler has to be reachable from each command that runs the workflow,
+    # not only from `run`, or a staged study falls back to local execution.
+    parser = build_parser()
+    for command in ("prepare", "run", "dry-run", "report", "assemble"):
+        args = parser.parse_args([command, "project.yaml", "--profile", "slurm"])
+        assert args.profile == "slurm"
+        assert args.cores is None
+    figures = parser.parse_args(["figures", "build", "project.yaml", "--profile", "slurm"])
+    assert figures.profile == "slurm"
 
 
 def test_unlock_clears_a_stale_lock_before_the_real_run(monkeypatch, tmp_path):
