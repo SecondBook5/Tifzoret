@@ -34,10 +34,20 @@ candidate <- fit$Power[fit$SFT.R.sq >= 0.8]; power <- if (length(candidate)) min
 net <- WGCNA::blockwiseModules(datExpr, power = power, networkType = "signed", TOMType = "signed", minModuleSize = min_module, mergeCutHeight = 0.25, numericLabels = TRUE, pamRespectsDendro = FALSE, maxBlockSize = ncol(datExpr) + 1, verbose = 0)
 colors <- WGCNA::labels2colors(net$colors); eigengenes <- WGCNA::orderMEs(WGCNA::moduleEigengenes(datExpr, colors)$eigengenes)
 trait <- as.numeric(factor(metadata[rownames(datExpr), factor_name], levels = c(denominator, numerator))) - 1
-correlation <- stats::cor(eigengenes, trait, use = "pairwise.complete.obs"); pvalues <- WGCNA::corPvalueStudent(correlation, nrow(datExpr))
-trait_table <- data.frame(module = rownames(correlation), correlation = correlation[, 1], p_value = pvalues[, 1]); readr::write_tsv(trait_table, file.path(dirs$tables, "wgcna_module_trait.tsv"))
+readr::write_tsv(tibble::rownames_to_column(eigengenes, "sample_id"), file.path(dirs$tables, "wgcna_eigengenes.tsv"))
+correlation <- stats::cor(eigengenes, trait, use = "pairwise.complete.obs")[, 1]
+trait_n <- colSums(is.finite(as.matrix(eigengenes)) & is.finite(trait))
+pvalues <- rep(NA_real_, length(correlation))
+testable <- trait_n > 2L & is.finite(correlation)
+pvalues[testable] <- WGCNA::corPvalueStudent(correlation[testable], trait_n[testable])
+trait_table <- data.frame(module = names(correlation), correlation = correlation, p_value = pvalues,
+                          n = trait_n, adjusted_p_value = stats::p.adjust(pvalues, method = "BH"))
+readr::write_tsv(trait_table, file.path(dirs$tables, "wgcna_module_trait.tsv"))
 membership <- data.frame(gene_id = colnames(datExpr), gene_symbol = annotation$gene_symbol[match(colnames(datExpr), annotation$gene_id)], module = colors)
-kme <- WGCNA::signedKME(datExpr, eigengenes); membership$kME <- apply(abs(kme), 1, max, na.rm = TRUE); readr::write_tsv(membership, file.path(dirs$tables, "wgcna_membership.tsv"))
+kme <- as.matrix(WGCNA::signedKME(datExpr, eigengenes))
+membership$kME <- kme[cbind(match(membership$gene_id, rownames(kme)),
+                             match(paste0("kME", membership$module), colnames(kme)))]
+readr::write_tsv(membership, file.path(dirs$tables, "wgcna_membership.tsv"))
 hubs <- membership %>% filter(module != "grey") %>% group_by(module) %>% slice_max(kME, n = 20, with_ties = FALSE) %>% ungroup(); readr::write_tsv(hubs, file.path(dirs$tables, "wgcna_hubs.tsv"))
 
 # Sparsified co-expression graph: keep each gene's strongest `network_neighbors`

@@ -477,7 +477,7 @@ PUBLICATION_PATTERNS = [
 ]
 
 SVA_PATTERNS = [analysis("advanced/sva", "tables/surrogate_variables.tsv"), analysis("advanced/sva", "tables/sva_de_sensitivity.tsv"), analysis("advanced/sva", "sva_summary.json")]
-WGCNA_PATTERNS = [analysis("advanced/wgcna", "tables/wgcna_module_trait.tsv"), analysis("advanced/wgcna", "tables/wgcna_membership.tsv"), analysis("advanced/wgcna", "tables/wgcna_hubs.tsv"), analysis("advanced/wgcna", "tables/coexpression_nodes.tsv"), analysis("advanced/wgcna", "tables/coexpression_edges.tsv"), analysis("advanced/wgcna", "figures/wgcna_module_trait.pdf"), analysis("advanced/wgcna", "figures/wgcna_module_trait.png"), analysis("advanced/wgcna", "wgcna_summary.json")]
+WGCNA_PATTERNS = [analysis("advanced/wgcna", "tables/wgcna_module_trait.tsv"), analysis("advanced/wgcna", "tables/wgcna_eigengenes.tsv"), analysis("advanced/wgcna", "tables/wgcna_membership.tsv"), analysis("advanced/wgcna", "tables/wgcna_hubs.tsv"), analysis("advanced/wgcna", "tables/coexpression_nodes.tsv"), analysis("advanced/wgcna", "tables/coexpression_edges.tsv"), analysis("advanced/wgcna", "figures/wgcna_module_trait.pdf"), analysis("advanced/wgcna", "figures/wgcna_module_trait.png"), analysis("advanced/wgcna", "wgcna_summary.json")]
 # Ollivier-Ricci curvature of the WGCNA co-expression graph (curvature module,
 # per-contrast). Opt-in, off in every profile; requires wgcna (enforced in
 # load_project) since it consumes the coexpression edge/node export.
