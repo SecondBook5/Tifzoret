@@ -1,0 +1,321 @@
+# =============================================================================
+# Hachlafa — global defaults
+# =============================================================================
+# An analysis config in config/analyses/ is merged OVER this file, so anything
+# here can be overridden per analysis and only the differences need stating.
+# Nothing in this file is dataset-specific.
+# =============================================================================
+
+analysis: unnamed
+
+# --- entry point -------------------------------------------------------------
+# fastq : align from reads (enables splicing, a WASP alignment pass,
+#         strain-aware realignment)
+# bam   : start from existing alignments (modules needing junctions or
+#         re-alignment are disabled with an explicit reason)
+input_mode: fastq
+
+samples: null            # path to the sample sheet (TSV), required
+
+# --- experimental design -----------------------------------------------------
+# Column names come from the sample sheet, so adding a covariate to an analysis
+# means adding a column rather than editing code.
+design:
+  # Display labels for figures, keyed on the raw design-cell or factor value. Raw names come
+  # from the sample sheet and are correct as data keys while often being unreadable as axis
+  # labels -- "flox" means the gene is flanked by LoxP sites and therefore intact unless Cre
+  # is present, which is not something the string conveys. Unlisted values keep their raw
+  # name, so an omission shows the truth rather than a guess.
+  labels: {}
+  factors: []               # columns treated as experimental factors
+  group_by: []              # columns whose combination defines a design cell
+
+# --- which modules to run ----------------------------------------------------
+modules:
+  reference:   true
+  align:       true
+  variants:    true
+  genotype_qc: true
+  ancestry:    true
+  annotate:    true
+  ase:         true
+  qtl:         true
+  splicing:    true
+  coverage_segments: false
+  external:    true
+  integrate:   true
+  figures:     true
+
+# --- reference ---------------------------------------------------------------
+reference:
+  species: mus_musculus
+  build: GRCm39
+  ensembl_release: 107
+  # If a local FASTA/GTF already exists, point at it and Hachlafa will not
+  # download. contig_style declares the naming of the ALIGNMENTS; the reference
+  # is harmonised to match it rather than the other way round.
+  fasta: null
+  gtf: null
+  contig_style: ucsc          # ucsc (chr1, chrM) | ensembl (1, MT)
+  mito_contig: chrM
+  sex_contigs: [chrX, chrY]
+  autosomes: null             # null = infer from the FASTA index
+
+# --- alignment (module 01) ---------------------------------------------------
+align:
+  aligner: star               # star | hisat2
+  threads: 8
+  mark_duplicates: true
+  # Read length minus one. 100 suits the 101 bp reads most cores deliver.
+  sjdb_overhang: 100
+  genome_sa_sparse: 1
+  # Derived from the reference length when null. STAR's default assumes a
+  # mammalian genome and produces an unusable index on a small reference, so the
+  # value is computed rather than defaulted.
+  genome_sa_index_nbases: null
+  # WASP-style allele-specific mapping pass.
+  #
+  # NOT YET CONSUMED BY MODULE 06. Allele counts are read from the joint call set,
+  # which module 02 derives from the first-pass alignments, and the `vW` pass-filter
+  # tag STAR writes is not applied anywhere. Enabling this therefore costs a second
+  # alignment pass and does not currently make ASE unbiased; module 06 reports the
+  # bias caveat unconditionally. Left available because wiring ASE to count from these
+  # alignments is the intended fix, and the pass itself works.
+  #
+  # Requires a VCF of candidate
+  # het sites, so the pipeline aligns twice: a first pass to call variants and
+  # a second WASP pass. Costly but the only way ASE is defensible.
+  wasp: true
+  extra: ""
+
+# --- splice-junction usage (module 08) --------------------------------------
+# Usage, never counts: a junction's read count follows its gene's expression, so
+# comparing counts measures expression and calls it splicing.
+splicing:
+  # Per junction, in at least min_samples samples. Uniquely-mapping reads only:
+  # a multi-mapping junction read is what a paralogue donates.
+  min_unique_reads: 5
+  min_samples: 2
+  # STAR's maximum spliced overhang. A junction anchored by only a few bases on one
+  # side is usually a misalignment near an indel or a repeat.
+  min_overhang: 6
+  # Novel junctions are kept by default: they are where interesting splicing lives.
+  annotated_only: false
+  # A proportion estimated from a handful of reads is not a measurement. Below this
+  # the sample is set MISSING for that cluster, not zero.
+  min_cluster_reads: 20
+  # A junction with no competitor has usage 1 by construction and is untestable.
+  min_junctions_per_cluster: 2
+  min_samples_per_cell: 2
+  fdr: 0.05
+  # Usage shifts below this are within the range library preparation produces.
+  min_delta_psi: 0.1
+  # Distance from a junction's own donor or acceptor within which a fixed difference
+  # counts as a mechanistic genetic explanation for a usage change.
+  splice_site_window: 10
+
+# --- variant calling (module 02) --------------------------------------------
+variants:
+  caller: bcftools            # bcftools | gatk
+  # Restricting to expressed intervals is what makes RNA variant calling
+  # tractable: ~5% of the genome carries essentially all the coverage.
+  target: exons               # exons | genes | genome | <path to BED>
+  target_padding: 100
+  min_mapq: 20
+  min_baseq: 20
+  max_depth: 1000
+  ploidy: 2
+  # post-call hard filters
+  filter:
+    min_qual: 30
+    min_depth_per_sample: 8
+    max_missing_rate: 0.10
+    min_mac: 1                # minor allele count across the cohort
+    biallelic_snps_only: true
+    exclude_indels_within: 10 # drop SNPs within N bp of an indel
+    # --- spurious-heterozygote controls (RNA-specific) -----------------------
+    # RNA variant calling manufactures heterozygotes by three routes, none of
+    # which is allelic difference. All three are diagnosable from FORMAT/AD:
+    #
+    #   ADAR RNA EDITING     A-to-I editing reads out as A>G (and T>C on
+    #                        reverse-strand transcripts) at a LOW alternate
+    #                        fraction, because only a minority of transcripts are
+    #                        edited. Removed by requiring allelic balance.
+    #   PARALOGOUS MISMAPPING  Two loci collapsing onto one produce a clean ~0.5
+    #                        split that is IDENTICAL IN EVERY ANIMAL. Depth
+    #                        filtering selects FOR these, so they must be removed
+    #                        by their cohort-wide sharing, not by depth.
+    #   SEQUENCING ERROR     Low alternate fraction, no substitution preference.
+    #
+    # A genuine diploid heterozygote has an alternate fraction near 0.5 and is not
+    # shared by the entire cohort.
+    het_allelic_balance: [0.25, 0.75]  # null disables; het outside this AD ratio -> missing
+    max_het_sample_fraction: 0.90      # null disables; drop sites het in > this fraction
+
+# --- genotype QC (module 03) -------------------------------------------------
+genotype_qc:
+  ld_prune: {window: 50, step: 5, r2: 0.2}
+  pca_components: 10
+  min_call_rate: 0.90
+  # Inbred lines are expected to be near-homozygous. Observed heterozygosity is
+  # therefore both a QC metric AND the feasibility gate for the ASE module.
+  het_expectation: inbred     # inbred | outbred | f1
+  min_het_sites_for_ase: 1000
+
+# --- ancestry / haplotypes (module 04) --------------------------------------
+ancestry:
+  window_size: 1000000
+  window_step: 250000
+  min_sites_per_window: 10
+  divergence_metric: fst      # fst | delta_af | ibs
+  # haplotype block calling
+  block:
+    min_sites: 5
+    min_divergence: 0.8       # fraction of sites fixed-different in the block
+    max_gap: 500000
+  # strain assignment against the Mouse Genomes Project
+  strain_panel: mgp_rel2021
+  candidate_strains: null     # null = all strains in the panel
+  # --- presence/absence divergence -----------------------------------------
+  # An allele-frequency scan is blind to a locus ABSENT from one group: absence
+  # yields no reads, so no call, so no frequency, and the site registers as missing
+  # data rather than as a difference. Coverage is therefore measured directly. The
+  # criterion is all-or-nothing on purpose - every animal in one cell above the
+  # presence threshold, every animal in the other below the absence threshold -
+  # because reduced coverage is an expression difference whereas reproducible
+  # absence is a difference in what sequence exists to align to.
+  # Both thresholds are ordinary coverage figures: mean per-base depth, after each
+  # animal is scaled to the cohort's MEDIAN library size. Present means the locus is
+  # confidently there in every animal of one cell; absent means essentially no reads in
+  # any animal of the other. The gap between them is deliberate -- a locus in between is
+  # reduced, not missing, and belongs to coverage segmentation rather than here.
+  presence_min_depth: 5.0
+  absence_max_depth: 0.2
+  presence_min_length: 100    # ignore intervals shorter than this
+
+# --- annotation (module 05) --------------------------------------------------
+annotate:
+  vep_cache: null             # null = download to resources/vep
+  # cache | gtf. `gtf` annotates from the harmonised GTF plus the reference FASTA: no
+  # download, and it still yields the consequence classes the ranking uses. `cache`
+  # additionally gives known-variant identifiers and SIFT/PolyPhen, for a
+  # multi-gigabyte fetch.
+  source: cache
+  vep_extra: "--everything"
+  # Optional gene-set context for candidate ranking: name -> path to a file with
+  # one gene symbol per line. Empty by default and deliberately so; shipping a
+  # curated immune or TF list would embed one field's assumptions in the engine,
+  # and the right list depends on the question being asked.
+  gene_sets: {}
+  # which of the above to use as context columns
+  flag_gene_sets: []
+
+# --- ASE (module 06) ---------------------------------------------------------
+ase:
+  min_total_count: 20
+  min_allele_count: 3
+  test: betabinomial          # betabinomial | binomial
+  min_sites_per_gene: 1
+  fdr: 0.05
+
+# --- expression (consumed by modules 07 and 11) ------------------------------
+# Hachlafa does not quantify expression; it relates genotype to an expression
+# matrix produced elsewhere (e.g. Tifzoret). The matrix must be on a scale where
+# a linear model is appropriate - VST, rlog, or log-CPM - and NOT raw counts,
+# because an untransformed count matrix violates the homoscedasticity a linear
+# association test assumes.
+expression:
+  matrix: null              # genes x samples TSV; null disables modules 07 and 11
+  id_column: gene_id        # column holding the gene identifier
+  symbol_column: null       # optional column holding a gene symbol
+  scale: vst                # vst | rlog | logcpm  (recorded in provenance)
+
+# --- molecular QTL (module 07) ----------------------------------------------
+qtl:
+  cis_window: 1000000
+  # Only variants that actually SEGREGATE within a group can give leverage; a
+  # variant fixed-different between groups is collinear with group membership
+  # and is reported as such rather than as a discovery.
+  require_within_group_variation: true
+  min_genotype_group_n: 3
+  covariates: [genotype_pcs]
+  n_genotype_pcs: 2
+  interaction_term: null      # sample-sheet column for response-QTL testing
+  fdr: 0.05
+  # Cohorts below this size have results labelled "candidate", never "discovery"
+  discovery_min_n: 100
+  # haplotype-level testing is far better powered than per-SNP at small n
+  haplotype_level: true
+  program_scores: null        # optional TSV of expression program scores
+
+# --- splicing (module 08) ---------------------------------------------------
+# --- coverage segmentation (module 09) ---------------------------------------
+# NOT copy-number calling. On RNA input, coverage over a gene depends on how much it
+# is transcribed as well as on how many copies exist, and nothing in the data
+# separates those. The module reports coverage segments and says so; positional
+# extent across many unrelated genes is what favours a sequence explanation over a
+# regulatory one.
+segments:
+  min_mean_depth: 1.0        # skip intervals with negligible coverage everywhere
+  cbs_alpha: 0.01            # circular binary segmentation significance
+  min_intervals: 10          # a segment must span at least this many intervals
+  min_abs_log2: 0.4          # ~1.3-fold; below this the ratio is not interpretable
+  # Direction must hold in this fraction of animals per cell. 1.0 means every animal;
+  # averaging instead would let one unusually expressed animal carry a segment.
+  min_consistency: 1.0
+
+# --- external resources (module 10) -----------------------------------------
+external:
+  # true skips every network query and writes an explanatory result, so a run is
+  # reproducible on a machine with no outbound access
+  offline: false
+  # a block-strain concordance below this many informative sites is not ranked
+  min_informative_sites: 10
+
+# --- integration (module 11) ------------------------------------------------
+integrate:
+  # evidence columns assembled per gene into the decomposition table
+  evidence: [local_divergent_genotype, ase, external_cis_eqtl,
+             external_trans_qtl, prior_gene_evidence]
+  fdr: 0.05
+  # Rotation null for the localisation test. Genes inside a block are physically
+  # adjacent and so co-regulated far beyond chance, which makes a hypergeometric
+  # test badly anticonservative; rotating the blocks preserves their number, sizes
+  # and the clustered gene density they sample.
+  n_rotations: 2000
+  # fraction of genes, ranked by absolute between-cell effect, treated as the
+  # "top" set whose localisation is tested
+  top_fraction: 0.05
+  seed: 1
+
+# --- figures (module 12) -----------------------------------------------------
+figures:
+  base_size: 12.5
+
+  # A column per variant stops being legible well before a 3.8 Mb block is exhausted, so
+  # the most sharply separating are kept.
+  # Markers pulled into the LD triangle. More markers resolve a block's boundaries more
+  # finely, and the cost is a correlation matrix of this size, which is negligible at these
+  # numbers. Raised from 60 for that reason and not from a measured comparison.
+  allele_max_variants: 200
+  allele_region: null        # null = the densest called block
+
+  # how many gene labels the cis-eQTL Manhattan carries; more than about 20 and the leader lines collide
+  manhattan_labels: 14
+
+  # F13, the target-gene verdict. The gene the design is built around -- a conditional
+  # knockout's floxed target, a candidate from a prior screen. Null disables the panel rather
+  # than guessing, because nothing in the data marks which gene the experiment is about.
+  target_gene: null
+  # Fraction of the PROFILED tissue made up of the cell type the deletion is restricted to.
+  # A conditional knockout is diluted by that abundance in bulk RNA, so a complete deletion in
+  # a rare compartment produces a fold change far below what the design can resolve -- and a
+  # null result then means nothing. Only the experimenter knows this number; left null, the
+  # comparison is omitted and the panel says it was not supplied.
+  target_compartment_fraction: null
+  png_dpi: 300               # raster copies of every panel, for slides and email
+
+# --- resources ---------------------------------------------------------------
+resources_dir: resources
+results_dir: results
+threads_default: 4

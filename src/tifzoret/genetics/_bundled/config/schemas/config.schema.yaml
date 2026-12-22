@@ -1,0 +1,410 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://github.com/SecondBook5/hachlafa/config.schema.yaml"
+title: Hachlafa analysis configuration
+description: >
+  Schema for a merged Hachlafa configuration (packaged defaults with an analysis
+  file layered over them). Validation runs before any rule executes so that a
+  misconfiguration names its own key path instead of failing inside a shell
+  command.
+type: object
+required: [analysis, input_mode, samples, modules, reference]
+additionalProperties: false
+
+properties:
+  analysis:
+    type: string
+    minLength: 1
+    pattern: "^[A-Za-z0-9._-]+$"
+    description: Analysis name; namespaces everything under results/.
+
+  input_mode:
+    enum: [fastq, bam]
+    description: >
+      Entry point. 'fastq' enables splice-aware alignment, junction
+      quantification and mapping-bias-corrected ASE; 'bam' disables the modules
+      that require reads and says so at preflight.
+
+  samples:
+    type: [string, "null"]
+    description: Path to the TSV sample sheet, absolute or relative to this config.
+
+  design:
+    type: object
+    additionalProperties: false
+    properties:
+      labels:
+        type: object
+        additionalProperties: {type: string}
+        description: >
+          Raw design-cell or factor value -> display label, applied by the figure modules.
+          Unlisted values are shown unchanged.
+      factors:
+        type: array
+        items: {type: string}
+        description: Sample-sheet columns treated as experimental factors.
+      group_by:
+        type: array
+        items: {type: string}
+        description: Columns whose combination defines a design cell.
+
+  modules:
+    type: object
+    additionalProperties: false
+    properties:
+      reference:   {type: boolean}
+      align:       {type: boolean}
+      variants:    {type: boolean}
+      genotype_qc: {type: boolean}
+      ancestry:    {type: boolean}
+      annotate:    {type: boolean}
+      ase:         {type: boolean}
+      qtl:         {type: boolean}
+      splicing:    {type: boolean}
+      coverage_segments: {type: boolean}
+      external:    {type: boolean}
+      integrate:   {type: boolean}
+      figures:     {type: boolean}
+
+  reference:
+    type: object
+    additionalProperties: false
+    required: [species, build]
+    properties:
+      species: {type: string, minLength: 1}
+      build: {type: string, minLength: 1}
+      ensembl_release: {type: [integer, "null"], minimum: 1}
+      fasta: {type: [string, "null"]}
+      gtf: {type: [string, "null"]}
+      contig_style:
+        enum: [ucsc, ensembl]
+        description: >
+          Naming convention of the ALIGNMENTS. The reference is harmonised to
+          match this, never the reverse, because alignments are the fixed input.
+      mito_contig: {type: string, minLength: 1}
+      sex_contigs:
+        type: array
+        items: {type: string}
+        minItems: 1
+      autosomes:
+        type: [array, "null"]
+        items: {type: string}
+
+  align:
+    type: object
+    additionalProperties: false
+    properties:
+      aligner:
+        enum: [star]
+        description: >
+          Only STAR is implemented. The enum previously also accepted 'hisat2', which
+          nothing in the workflow reads -- setting it passed validation and silently ran
+          STAR anyway. A schema that accepts a value the code ignores is worse than one
+          that rejects it, because the run looks like it honoured the request. Restore
+          the value alongside an alignment rule that uses it.
+      threads: {type: integer, minimum: 1}
+      mark_duplicates: {type: boolean}
+      sjdb_overhang:
+        type: integer
+        minimum: 1
+        description: >
+          Sequence flanking each annotated junction in the STAR index. Should be
+          read length minus one; a value well below the read length costs junction
+          sensitivity exactly where splicing is measured.
+      genome_sa_sparse:
+        type: integer
+        minimum: 1
+        description: >
+          STAR suffix-array sparsity. Raising it trades index size and RAM for
+          mapping speed; 2 roughly halves the memory a mammalian index needs.
+      genome_sa_index_nbases:
+        type: [integer, "null"]
+        minimum: 1
+        maximum: 16
+        description: >
+          STAR pre-indexing string length. Must scale with genome size, and the
+          default suits mammals. Left null it is derived as
+          min(14, log2(genome length)/2 - 1), which is what makes a small
+          reference - a fixture, a virus, a single chromosome - work at all:
+          STAR's own default segfaults or produces an unusable index below a few
+          megabases.
+      wasp:
+        type: boolean
+        description: >
+          WASP-style unbiased allele-specific mapping. Requires two alignment
+          passes, the first to discover candidate heterozygous sites.
+      extra: {type: string}
+
+  splicing:
+    type: object
+    additionalProperties: false
+    properties:
+      min_unique_reads: {type: integer, minimum: 1}
+      min_samples: {type: integer, minimum: 1}
+      min_overhang: {type: integer, minimum: 1}
+      annotated_only: {type: boolean}
+      min_cluster_reads: {type: integer, minimum: 1}
+      min_junctions_per_cluster: {type: integer, minimum: 2}
+      min_samples_per_cell: {type: integer, minimum: 2}
+      fdr: {type: number, exclusiveMinimum: 0, maximum: 1}
+      min_delta_psi: {type: number, minimum: 0, maximum: 1}
+      splice_site_window:
+        type: integer
+        minimum: 0
+        description: >
+          Distance from a junction's own donor or acceptor within which a fixed
+          difference between the compared cells counts as a mechanistic genetic
+          explanation for a usage change. A variant in a splice motif alters
+          splicing in cis, so such a junction is background rather than biology.
+
+  variants:
+    type: object
+    additionalProperties: false
+    properties:
+      threads: {type: integer, minimum: 1}
+      caller:
+        enum: [bcftools]
+        description: >
+          Only bcftools mpileup/call is implemented. 'gatk' was accepted and unimplemented;
+          see the note on align.aligner.
+      target:
+        type: string
+        description: exons | genes | genome | a path to a BED file.
+      target_padding: {type: integer, minimum: 0}
+      min_mapq: {type: integer, minimum: 0, maximum: 255}
+      min_baseq: {type: integer, minimum: 0, maximum: 60}
+      max_depth: {type: integer, minimum: 1}
+      ploidy: {type: integer, minimum: 1}
+      filter:
+        type: object
+        additionalProperties: false
+        properties:
+          min_qual: {type: number, minimum: 0}
+          min_depth_per_sample: {type: integer, minimum: 0}
+          max_missing_rate: {type: number, minimum: 0, maximum: 1}
+          min_mac: {type: integer, minimum: 0}
+          biallelic_snps_only: {type: boolean}
+          exclude_indels_within: {type: integer, minimum: 0}
+          het_allelic_balance:
+            type: [array, "null"]
+            items: {type: number, minimum: 0, maximum: 1}
+            minItems: 2
+            maxItems: 2
+            description: >
+              Accepted reference-allele fraction range for a heterozygous call.
+              Genotypes outside it are set missing. Removes ADAR RNA-editing
+              calls and low-depth sequencing error, both of which sit far from
+              the 0.5 expected of a true diploid heterozygote.
+          max_het_sample_fraction:
+            type: [number, "null"]
+            minimum: 0
+            maximum: 1
+            description: >
+              Drop sites heterozygous in more than this fraction of called
+              samples. Targets paralogous mismapping, which yields a balanced
+              allele split identical in every animal and is therefore enriched
+              rather than removed by depth filtering.
+
+  genotype_qc:
+    type: object
+    additionalProperties: false
+    properties:
+      ld_prune:
+        type: object
+        additionalProperties: false
+        properties:
+          window: {type: integer, minimum: 1}
+          step: {type: integer, minimum: 1}
+          r2: {type: number, exclusiveMinimum: 0, maximum: 1}
+      pca_components: {type: integer, minimum: 1}
+      min_call_rate: {type: number, minimum: 0, maximum: 1}
+      het_expectation:
+        enum: [inbred, outbred, f1]
+        description: >
+          Expected zygosity. Observed heterozygosity is both a QC metric and the
+          feasibility gate for the ASE module, so the expectation must be stated.
+      min_het_sites_for_ase: {type: integer, minimum: 1}
+
+  ancestry:
+    type: object
+    additionalProperties: false
+    properties:
+      window_size: {type: integer, minimum: 1000}
+      window_step: {type: integer, minimum: 1000}
+      min_sites_per_window: {type: integer, minimum: 1}
+      divergence_metric: {enum: [fst, delta_af, ibs]}
+      block:
+        type: object
+        additionalProperties: false
+        properties:
+          min_sites: {type: integer, minimum: 1}
+          min_divergence: {type: number, minimum: 0, maximum: 1}
+          max_gap: {type: integer, minimum: 0}
+      strain_panel: {type: string}
+      strain_panel_style:
+        enum: [ucsc, ensembl]
+        description: >
+          Contig convention of a panel given as a path or URL. Registry panels carry
+          their own; this is only consulted for a custom one, where guessing would
+          silently mis-assign every block.
+      threads: {type: integer, minimum: 1}
+      presence_min_depth:
+        type: number
+        minimum: 0
+        description: >
+          Normalised mean per-base depth every animal in a cell must exceed for a
+          locus to count as present there.
+      absence_max_depth:
+        type: number
+        minimum: 0
+        description: >
+          Normalised depth every animal in the other cell must fall below for the
+          locus to count as absent. Absence is evidence that the sequence is not
+          there to align to, which a frequency-based scan cannot observe.
+      presence_min_length: {type: integer, minimum: 1}
+      candidate_strains:
+        type: [array, "null"]
+        items: {type: string}
+
+  annotate:
+    type: object
+    additionalProperties: false
+    properties:
+      source:
+        enum: [cache, gtf]
+        description: >
+          Where VEP gets its annotation. `cache` is the full Ensembl cache, which adds
+          known-variant identifiers and SIFT/PolyPhen but is a multi-gigabyte download.
+          `gtf` annotates from the harmonised GTF plus the reference FASTA, which needs
+          no download and still yields consequence classes -- what the candidate
+          ranking actually uses.
+      vep_cache: {type: [string, "null"]}
+      vep_extra: {type: string}
+      threads: {type: integer, minimum: 1}
+      gene_sets:
+        type: object
+        additionalProperties: {type: string}
+        description: >
+          Optional context for candidate ranking: gene-set name to a file of gene
+          symbols, one per line. Left empty by default so the engine does not
+          embed a particular field's curation.
+      flag_gene_sets:
+        type: array
+        items: {type: string}
+        description: Which configured gene sets to emit as context columns.
+
+  ase:
+    type: object
+    additionalProperties: false
+    properties:
+      min_total_count: {type: integer, minimum: 1}
+      min_allele_count: {type: integer, minimum: 1}
+      test:
+        enum: [betabinomial, binomial]
+        description: >
+          Read counts at a heterozygous site are overdispersed relative to
+          binomial, so a binomial test is anticonservative at realistic depth.
+      min_sites_per_gene: {type: integer, minimum: 1}
+      fdr: {type: number, exclusiveMinimum: 0, maximum: 1}
+
+  expression:
+    type: object
+    additionalProperties: false
+    properties:
+      matrix:
+        type: [string, "null"]
+        description: >
+          Path to a genes-by-samples expression matrix. Must be variance-
+          stabilised or log-transformed, not raw counts: a linear association
+          test assumes homoscedasticity that counts do not satisfy.
+      id_column: {type: string, minLength: 1}
+      symbol_column: {type: [string, "null"]}
+      scale: {enum: [vst, rlog, logcpm]}
+
+  qtl:
+    type: object
+    additionalProperties: false
+    properties:
+      threads: {type: integer, minimum: 1}
+      cis_window: {type: integer, minimum: 0}
+      require_within_group_variation:
+        type: boolean
+        description: >
+          When true, variants fixed-different between design cells are reported
+          as collinear with cell membership rather than as associations, which is
+          the distinction between a genuine QTL and a line difference.
+      min_genotype_group_n: {type: integer, minimum: 1}
+      covariates:
+        type: array
+        items: {type: string}
+      n_genotype_pcs: {type: integer, minimum: 0}
+      interaction_term: {type: [string, "null"]}
+      fdr: {type: number, exclusiveMinimum: 0, maximum: 1}
+      discovery_min_n:
+        type: integer
+        minimum: 1
+        description: >
+          Cohorts smaller than this have output labelled 'candidate'. Guards
+          against reporting underpowered correlations as QTL discoveries.
+      haplotype_level: {type: boolean}
+      program_scores: {type: [string, "null"]}
+
+  segments:
+    type: object
+    additionalProperties: false
+    properties:
+      min_mean_depth: {type: number, minimum: 0}
+      cbs_alpha: {type: number, exclusiveMinimum: 0, maximum: 1}
+      min_intervals: {type: integer, minimum: 1}
+      min_abs_log2: {type: number, minimum: 0}
+      min_consistency: {type: number, minimum: 0, maximum: 1}
+      threads: {type: integer, minimum: 1}
+
+  external:
+    type: object
+    additionalProperties: false
+    properties:
+      offline:
+        type: boolean
+        description: Skip every network query and write explanatory results instead.
+      min_informative_sites: {type: integer, minimum: 1}
+      threads: {type: integer, minimum: 1}
+
+  integrate:
+    type: object
+    additionalProperties: false
+    properties:
+      evidence:
+        type: array
+        items: {type: string}
+        minItems: 1
+      fdr: {type: number, exclusiveMinimum: 0, maximum: 1}
+      n_rotations: {type: integer, minimum: 100}
+      top_fraction: {type: number, exclusiveMinimum: 0, maximum: 1}
+      seed: {type: integer}
+      threads: {type: integer, minimum: 1}
+
+  figures:
+    type: object
+    additionalProperties: false
+    properties:
+      base_size: {type: number, exclusiveMinimum: 0}
+      allele_max_variants: {type: integer, minimum: 1}
+      allele_region: {type: [string, "null"]}
+      manhattan_labels: {type: integer, minimum: 0}
+      target_gene: {type: [string, "null"]}
+      target_compartment_fraction:
+        type: [number, "null"]
+        exclusiveMinimum: 0
+        exclusiveMaximum: 1
+      png_dpi: {type: integer, minimum: 36}
+
+  resources_dir: {type: string, minLength: 1}
+  results_dir: {type: string, minLength: 1}
+  threads_default: {type: integer, minimum: 1}
+
+# Cross-field invariants are resolved by hachlafa.config.normalize() before
+# validation runs (for example align.wasp is forced false when input_mode is
+# 'bam', since WASP requires re-alignment from reads). Each adjustment is
+# reported by `hachlafa preflight` under "Derived settings", so normalization is
+# never silent. Constraints are therefore asserted here only where no sensible
+# automatic resolution exists.

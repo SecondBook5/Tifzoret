@@ -29,6 +29,8 @@ def _copy_tree(source, destination: Path) -> None:
     """Recursively copy a packaged template tree into ``destination``."""
     destination.mkdir(parents=True, exist_ok=True)
     for item in source.iterdir():
+        if item.name == ".snakemake":
+            continue
         target = destination / item.name
         if item.is_dir():
             _copy_tree(item, target)
@@ -278,6 +280,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Construct the ``tifzoret`` argument parser with every subcommand wired to a handler."""
     parser = argparse.ArgumentParser(prog="tifzoret")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("genetics", help="cohort genetics, haplotype and contrast-safety workflow")
 
     init_parser = commands.add_parser("init", help="create a project scaffold")
     init_parser.add_argument("directory")
@@ -438,6 +441,16 @@ def main(argv: list[str] | None = None) -> int:
     Returns the handler's exit code, 2 for a :class:`ProjectValidationError`
     (with the message on stderr), or 127 when a required executable is missing.
     """
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["genetics"]:
+        try:
+            from tifzoret.genetics.cli import dispatch
+        except ModuleNotFoundError as exc:
+            if exc.name not in {"rich", "click", "pandas"}:
+                raise
+            print("Install the genetics runtime with: pip install 'tifzoret[genetics]'", file=sys.stderr)
+            return 2
+        return dispatch(argv[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

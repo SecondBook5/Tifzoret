@@ -1,0 +1,30 @@
+# Hachlafa sample sheet - worked example
+#
+# `sample` is mandatory and must be unique and filesystem-safe. Which of the
+# remaining columns are mandatory depends on input_mode: `bam` for bam mode,
+# `fastq_1` (and optionally `fastq_2`) for fastq mode.
+#
+# Every column that is not structural becomes available as a design factor, so
+# adding a covariate to an analysis means adding a column, not editing code. Here
+# `genotype` and `treatment` are the factors named in example.yaml.
+#
+# ${VAR} references in the path columns (fastq_1, fastq_2, bam, bai) are expanded
+# at load time; an unset variable is an error naming the variable. That is what
+# lets one sheet describe the same cohort on a laptop, a cluster and in CI.
+#
+# fastq_1 and fastq_2 accept comma-separated lists, which is how a sequencing run
+# split across lanes is represented -- one row per sample stays the unit of
+# analysis and the lane dimension never enters the DAG.
+sample	genotype	treatment	bam	bai
+wt_ctrl_1	wt	control	${HACHLAFA_DATA}/wt_ctrl_1.bam	${HACHLAFA_DATA}/wt_ctrl_1.bam.bai
+wt_ctrl_2	wt	control	${HACHLAFA_DATA}/wt_ctrl_2.bam	${HACHLAFA_DATA}/wt_ctrl_2.bam.bai
+wt_ctrl_3	wt	control	${HACHLAFA_DATA}/wt_ctrl_3.bam	${HACHLAFA_DATA}/wt_ctrl_3.bam.bai
+wt_treat_1	wt	treated	${HACHLAFA_DATA}/wt_treat_1.bam	${HACHLAFA_DATA}/wt_treat_1.bam.bai
+wt_treat_2	wt	treated	${HACHLAFA_DATA}/wt_treat_2.bam	${HACHLAFA_DATA}/wt_treat_2.bam.bai
+wt_treat_3	wt	treated	${HACHLAFA_DATA}/wt_treat_3.bam	${HACHLAFA_DATA}/wt_treat_3.bam.bai
+ko_ctrl_1	ko	control	${HACHLAFA_DATA}/ko_ctrl_1.bam	${HACHLAFA_DATA}/ko_ctrl_1.bam.bai
+ko_ctrl_2	ko	control	${HACHLAFA_DATA}/ko_ctrl_2.bam	${HACHLAFA_DATA}/ko_ctrl_2.bam.bai
+ko_ctrl_3	ko	control	${HACHLAFA_DATA}/ko_ctrl_3.bam	${HACHLAFA_DATA}/ko_ctrl_3.bam.bai
+ko_treat_1	ko	treated	${HACHLAFA_DATA}/ko_treat_1.bam	${HACHLAFA_DATA}/ko_treat_1.bam.bai
+ko_treat_2	ko	treated	${HACHLAFA_DATA}/ko_treat_2.bam	${HACHLAFA_DATA}/ko_treat_2.bam.bai
+ko_treat_3	ko	treated	${HACHLAFA_DATA}/ko_treat_3.bam	${HACHLAFA_DATA}/ko_treat_3.bam.bai

@@ -1,0 +1,7 @@
+channels: [conda-forge, bioconda]
+dependencies:
+  - star =2.7.11b
+  - samtools =1.21
+  # align_star_wasp counts this sample's heterozygous GENOTYPES before invoking STAR, because
+  # STAR aborts fatally on a variant VCF with none and a line count does not tell them apart.
+  - bcftools >=1.20

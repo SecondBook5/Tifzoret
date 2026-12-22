@@ -1,0 +1,15 @@
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base =4.4
+  - r-data.table
+  - r-ggplot2
+  - r-scales
+  - r-dplyr
+  - r-readr
+  # patchwork composes the multi-part figures; ggrepel places the gene labels with leader lines.
+  - r-patchwork
+  - r-ggrepel
+  # WHAT LEFT THIS ENVIRONMENT WITH THE PANELS THAT NEEDED IT. maftools went with the oncoplot,
+  # ggseqlogo with the sequence logo, and bcftools was only ever used by the MAF conversion.
+  # The six figures this module now draws are ggplot and patchwork throughout, which is also why
+  # there is one figure environment instead of three.

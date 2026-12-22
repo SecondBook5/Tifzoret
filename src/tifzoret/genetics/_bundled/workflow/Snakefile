@@ -1,0 +1,62 @@
+# =============================================================================
+# Hachlafa — workflow entry point
+# =============================================================================
+# Modules are included unconditionally; each rule's participation is decided by
+# the preflight report exposed in common.smk, so a module that cannot run
+# contributes nothing to the DAG rather than failing partway through.
+#
+#   snakemake --snakefile workflow/Snakefile \
+#             --configfile config/analyses/<name>.yaml -c16 --use-conda
+#
+# or equivalently:  hachlafa run config/analyses/<name>.yaml -c16
+# =============================================================================
+
+from snakemake.utils import min_version
+
+min_version("7.32")
+
+
+include: "rules/common.smk"
+include: "rules/00_reference.smk"
+include: "rules/01_align.smk"
+include: "rules/02_variants.smk"
+include: "rules/03_genotype_qc.smk"
+include: "rules/04_ancestry.smk"
+include: "rules/05_annotate.smk"
+include: "rules/06_ase.smk"
+include: "rules/07_qtl.smk"
+include: "rules/08_splicing.smk"
+include: "rules/09_coverage_segments.smk"
+include: "rules/10_external.smk"
+include: "rules/11_integrate.smk"
+include: "rules/12_figures.smk"
+
+# Every module is included; participation is decided by the preflight report and by
+# `targets()`, so a disabled module contributes no jobs. Module 01 in particular is
+# inert under `input_mode: bam`, because `sample_bam()` then resolves to the supplied
+# alignment and nothing ever requests an align output.
+
+
+rule all:
+    """Terminal targets for every module the preflight report admitted."""
+    input:
+        targets(),
+    default_target: True
+
+
+rule preflight:
+    """Print the capability and design report without executing any analysis.
+
+    The report goes to the terminal because reading it is the entire point, and to a
+    log as well so the capability decisions that governed a run remain recoverable
+    afterwards — which module was refused, and on what ground.
+    """
+    output:
+        report=RESULTS / "preflight_report.txt",
+    log:
+        log("preflight"),
+    run:
+        text = render_preflight()
+        Path(output.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(output.report).write_text(text, encoding="utf-8")
+        Path(log[0]).write_text(text, encoding="utf-8")

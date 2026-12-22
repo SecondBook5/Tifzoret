@@ -77,3 +77,18 @@ after its inputs and outputs are expressed through those neutral contracts, so
 no study biology enters the engine.
 
 Native gene-level RSEM uses the length-aware contract described in [rsem-boundary.md](rsem-boundary.md).
+
+## Following a genetics run
+
+The expression and genetics workflows share the Tifzoret executable. Each owns its configuration schema and Snakefile. For the commands and installation extra, see [Cohort genetics](cli.md#cohort-genetics).
+
+| When you need to understand or change… | Start here |
+|---|---|
+| Which workflow a command selects | [Top-level CLI](../src/tifzoret/cli.py). Its main function dispatches the genetics subcommand before the expression CLI parses its arguments. |
+| What validate, preflight, and run do | [Genetics CLI](../src/tifzoret/genetics/cli.py). Run loads the configuration and samples, evaluates capabilities, and invokes the packaged Snakefile. |
+| Where a setting comes from | [Config loader](../src/tifzoret/genetics/config.py), [packaged defaults](../src/tifzoret/genetics/_bundled/config/config.yaml), and [schema](../src/tifzoret/genetics/_bundled/config/schemas/config.schema.yaml). The study YAML overlays the defaults, and command-line overrides take precedence. |
+| Why a module is available or blocked | [Sample-sheet reader](../src/tifzoret/genetics/samples.py) and [preflight](../src/tifzoret/genetics/preflight.py). Check the actual specimen design, available inputs, and module-specific requirements here. |
+| Which jobs execute | [Genetics Snakefile](../src/tifzoret/genetics/_bundled/workflow/Snakefile) and [common rules](../src/tifzoret/genetics/_bundled/workflow/rules/common.smk). Follow the target to its numbered rule file, then to the script or shell command named by that rule. The files under **_bundled** ship in the wheel and are the workflow sources used at runtime. |
+| Why a PTEN pathway carries a warning | [PTEN audit adapter](../src/tifzoret/pten_audit.py). It checks sample identities and factor assignments, maps each expression contrast to a genetics verdict, and records the evidence source and checksum. The [study workspace](study-workspace.md) reads that record for display and export. |
+
+A genetics run writes its evidence under the configured results directory and analysis name. For a background-confounding question, trace the ancestry rules through to **ancestry/contrast_safety.tsv**. The PTEN adapter consumes that table in a separate step. Other cohorts can run the general genetics workflow; attaching their verdicts to named UI contrasts currently requires a cohort mapping.

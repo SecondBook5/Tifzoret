@@ -1,0 +1,11 @@
+# Bare Python for rules whose script directive needs nothing but the standard
+# library. Declared rather than inherited so a run is reproducible even when the
+# invoking environment is not the one the workflow was developed in — a script that
+# silently picks up the caller's interpreter is a difference between machines that
+# nothing records.
+name: hachlafa-python
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11

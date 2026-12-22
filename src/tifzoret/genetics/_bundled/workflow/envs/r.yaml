@@ -1,0 +1,19 @@
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base =4.4
+  - r-data.table
+  - r-dplyr
+  - r-readr
+  - r-tibble
+  - r-tidyr
+  - r-stringr
+  - r-ggplot2
+  - r-scales
+  - r-patchwork
+  # Four R scripts in this environment shell out to bcftools: allele
+  # frequencies, genotype QC, ASE counts and QTL input preparation. It was
+  # absent here and the rules worked only because a shared environment
+  # happened to have it on PATH -- under --use-conda with a clean PATH they
+  # failed with "executable not found on PATH: bcftools". A rule's
+  # environment has to provide everything its script invokes.
+  - bcftools =1.21

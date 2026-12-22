@@ -1,0 +1,5 @@
+channels: [conda-forge]
+dependencies:
+  # pdftoppm. Its own environment because nothing else in the workflow rasterises, and
+  # adding a PDF toolchain to five R environments to get one converter would be worse.
+  - poppler

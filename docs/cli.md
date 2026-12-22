@@ -216,3 +216,28 @@ tifzoret figures init    my-study/project.yaml      # publication companions
 tifzoret figures build   my-study/project.yaml --cores 8
 tifzoret figures gallery my-study/project.yaml      # review variants
 ```
+
+## Cohort genetics
+
+Install the genetics runtime with `pip install 'tifzoret[genetics]'`. The Tifzoret
+distribution includes the genetics implementation, Snakefile, rule environments,
+schema, and resource defaults. It accepts existing genetics YAML and sample sheets.
+The BAM scaffold uses alignments, their indexes, and a matching reference. Gene
+count matrices alone cannot support variant or haplotype inference.
+
+```bash
+tifzoret genetics init cohort
+tifzoret genetics validate cohort.yaml
+tifzoret genetics preflight cohort.yaml
+tifzoret genetics run cohort.yaml --dry-run --cores 4
+tifzoret genetics run cohort.yaml --cores 4
+```
+
+Preflight reports which analyses the design and inputs support. Use
+`preflight --strict` to require every requested module. Run uses the existing
+genetics output contracts, including `ancestry/contrast_safety.tsv` where enabled.
+The PTEN workspace integration reads that verdict and its supporting evidence.
+
+The genetics workflow was incorporated from upstream revision
+`b670e109d2a3e172f56b671137fade0f47f068b3`. Its module version and MIT license
+are retained for provenance.

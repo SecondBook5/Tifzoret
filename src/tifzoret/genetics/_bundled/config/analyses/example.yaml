@@ -1,0 +1,101 @@
+# =============================================================================
+# Hachlafa analysis: worked example
+# =============================================================================
+# A minimal, portable analysis showing the shape of the two files an analysis
+# needs. Copy this pair, point the environment variable at your data, and edit.
+#
+#   export HACHLAFA_DATA=/path/to/your/data
+#   hachlafa validate  config/analyses/example.yaml
+#   hachlafa preflight config/analyses/example.yaml
+#
+# WHY PATHS ARE WRITTEN AS ${HACHLAFA_DATA}/... RATHER THAN ABSOLUTELY.
+# A `${VAR}` reference in any config value or sample-sheet path column is expanded
+# at load time, and an unset variable is a hard error naming the variable rather
+# than a silent empty substitution. This is what makes an analysis config
+# shareable: without it the only way to write a runnable config is to hard-code
+# one machine's mount points, and the config stops being portable the moment it
+# leaves that machine.
+#
+# TO ACTUALLY RUN SOMETHING END TO END, use the self-contained fixture instead.
+# It needs no external data and its answer is known by construction:
+#
+#   python tests/toy/make_toy.py /tmp/hachlafa-example
+#   hachlafa run /tmp/hachlafa-example/toy.yaml --cores 4
+#
+# That plants a divergent haplotype block, a locus absent from one design cell and
+# a halved-coverage region, then recovers and classifies each. See tests/toy/.
+# =============================================================================
+
+analysis: example
+input_mode: bam # or: fastq, which additionally enables modules 01 and 08
+samples: example.samples.tsv
+
+# Design cells are the unit at which confounding with genetic background is
+# assessed, which is why `group_by` matters: contrasting factor *levels* cannot
+# distinguish "the two lines differ" from "one cell differs from the other three",
+# and that distinction is the whole question when a confound is suspected.
+design:
+  factors: [genotype, treatment]
+  group_by: [genotype, treatment]
+
+reference:
+  species: mus_musculus
+  build: GRCm39
+  ensembl_release: 107
+  fasta: ${HACHLAFA_DATA}/Mus_musculus.GRCm39.dna.primary_assembly.fa
+  gtf: ${HACHLAFA_DATA}/Mus_musculus.GRCm39.107.gtf
+  # contig_style declares the naming convention of the ALIGNMENTS. The reference is
+  # harmonised to match it, never the reverse, because the alignments are the fixed
+  # input. Set `ucsc` for chr1/chrM, `ensembl` for 1/MT.
+  contig_style: ensembl
+  mito_contig: MT
+  sex_contigs: [X, Y]
+
+# Confounders first: ancestry and haplotype structure are established before any
+# genotype-expression association is tested, so background divergence is a
+# modelled covariate rather than a discovered "result". Modules 06 and 07 are
+# conditional -- they are gated at runtime on properties of the data, not of this
+# file, and will refuse with a stated reason rather than emit an empty table.
+modules:
+  reference: true
+  align: false # inert under input_mode: bam; the supplied BAMs are used as given
+  variants: true
+  genotype_qc: true
+  ancestry: true
+  annotate: false # set true to add VEP consequence classes and candidate ranking
+  ase: false # conditional: needs heterozygous sites to exist
+  qtl: false # conditional: needs variants segregating *within* a design cell
+  splicing: false # requires input_mode: fastq (junction records)
+  coverage_segments: true
+  external: false # queries the Mouse Genomes Project by region; needs network
+  integrate: true
+  figures: true
+
+variants:
+  target: exons
+  target_padding: 100
+  min_mapq: 20
+  min_baseq: 20
+  filter:
+    min_qual: 30
+    min_depth_per_sample: 8
+    biallelic_snps_only: true
+
+genotype_qc:
+  # Departure from the stated expectation is itself a finding: in an inbred line an
+  # elevated heterozygous rate indicates paralogous mismapping or RNA editing rather
+  # than true heterozygosity, and module 03 refuses ASE on that basis.
+  het_expectation: inbred
+  pca_components: 6
+
+ancestry:
+  window_size: 1000000
+  window_step: 250000
+  divergence_metric: fst
+  block:
+    min_sites: 5
+    min_divergence: 0.8
+    max_gap: 500000
+
+resources_dir: ${HACHLAFA_DATA}/hachlafa/resources
+results_dir: ${HACHLAFA_DATA}/hachlafa/results

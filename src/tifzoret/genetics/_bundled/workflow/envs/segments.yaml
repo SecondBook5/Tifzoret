@@ -1,0 +1,5 @@
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base =4.4
+  - bioconductor-dnacopy =1.80.0
+  - r-data.table

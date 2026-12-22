@@ -1,0 +1,4 @@
+channels: [conda-forge, bioconda]
+dependencies:
+  - ensembl-vep =113.3
+  - htslib =1.21
