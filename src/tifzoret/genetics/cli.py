@@ -349,9 +349,7 @@ def validate(configfile: Path, set_: tuple[str, ...], no_check_files: bool) -> N
     help="Do not verify that input files referenced by the sample sheet exist.",
 )
 @click.option("--strict", is_flag=True, help="Exit non-zero if any requested module is blocked.")
-def preflight_cmd(
-    configfile: Path, set_: tuple[str, ...], no_check_files: bool, strict: bool
-) -> None:
+def preflight_cmd(configfile: Path, set_: tuple[str, ...], no_check_files: bool, strict: bool) -> None:
     """Report which modules can run, and the design's statistical limits."""
     config, samples = _load(configfile, set_, check_exists=not no_check_files)
     report = preflight(config, samples)
@@ -393,9 +391,7 @@ def run(
     _render(report, samples)
 
     if shutil.which("snakemake") is None:
-        raise HachlafaError(
-            "snakemake not found on PATH; install with: pip install 'tifzoret[genetics]'"
-        )
+        raise HachlafaError("snakemake not found on PATH; install with: pip install 'tifzoret[genetics]'")
 
     command = [
         "snakemake",

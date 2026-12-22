@@ -184,9 +184,7 @@ def load_samples(
     if not sheet_path.is_file():
         raise SampleSheetError(f"sample sheet not found: {sheet_path}")
     if input_mode not in REQUIRED_BY_MODE:
-        raise SampleSheetError(
-            f"unknown input_mode {input_mode!r}; expected one of {sorted(REQUIRED_BY_MODE)}"
-        )
+        raise SampleSheetError(f"unknown input_mode {input_mode!r}; expected one of {sorted(REQUIRED_BY_MODE)}")
 
     table = pd.read_csv(sheet_path, sep="\t", dtype=str, comment="#")
     table.columns = [str(c).strip() for c in table.columns]
@@ -207,16 +205,12 @@ def load_samples(
     # halfway through a run.
     unsafe = [s for s in table[ID_COLUMN] if not _is_safe_name(s)]
     if unsafe:
-        raise SampleSheetError(
-            f"{sheet_path}: sample names must match [A-Za-z0-9._-]+ ; offending: {unsafe}"
-        )
+        raise SampleSheetError(f"{sheet_path}: sample names must match [A-Za-z0-9._-]+ ; offending: {unsafe}")
 
     required = REQUIRED_BY_MODE[input_mode]
     absent = [c for c in required if c not in table.columns]
     if absent:
-        raise SampleSheetError(
-            f"{sheet_path}: input_mode={input_mode!r} requires column(s) {absent}"
-        )
+        raise SampleSheetError(f"{sheet_path}: input_mode={input_mode!r} requires column(s) {absent}")
     for column in required:
         if table[column].isna().any() or table[column].astype(str).str.strip().eq("").any():
             raise SampleSheetError(f"{sheet_path}: column {column!r} has missing values")

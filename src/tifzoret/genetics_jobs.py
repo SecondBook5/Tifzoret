@@ -86,8 +86,7 @@ def check(study, profile):
     genetics = sheet.set_index(profile.get("genetics_sample_column", "sample")).sort_index()
     factors = profile["factors"]
     agreed = mapped.index.equals(genetics.index) and all(
-        mapped[column].map(factor["values"]).equals(genetics[factor["genetics"]])
-        for column, factor in factors.items()
+        mapped[column].map(factor["values"]).equals(genetics[factor["genetics"]]) for column, factor in factors.items()
     )
     if not agreed:
         raise ValueError("The expression samples or design cells differ from the genetics cohort.")

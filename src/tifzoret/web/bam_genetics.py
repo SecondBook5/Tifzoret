@@ -80,6 +80,7 @@ def index(key=None):
     if parent:
         # A removed study can leave a standalone BAM run in the catalog.
         from werkzeug.exceptions import NotFound
+
         try:
             figures = list(audit_record(parent).get("figures", {}))
         except NotFound:

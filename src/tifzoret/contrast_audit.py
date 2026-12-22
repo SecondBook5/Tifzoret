@@ -96,9 +96,9 @@ def record_audit(study, profile, response, modifier, baseline, comparison):
     source = live if live.is_file() else profile["repo"] / profile["snapshot"]
     verdicts = pd.read_csv(source, sep="\t", comment="#", dtype=str).set_index("contrast")
     samples = pd.read_csv(study / "samples.tsv", sep="\t", dtype=str).set_index("sample_id")
-    labels = pd.read_csv(
-        profile["repo"] / profile["genetics_samples"], comment="#", sep="\t", dtype=str
-    ).set_index(profile.get("genetics_sample_column", "sample"))
+    labels = pd.read_csv(profile["repo"] / profile["genetics_samples"], comment="#", sep="\t", dtype=str).set_index(
+        profile.get("genetics_sample_column", "sample")
+    )
     if set(samples.index) != set(labels.index):
         raise ValueError("The retained samples differ from the cohort in the Tifzoret genetics audit.")
     labels = labels.loc[samples.index]

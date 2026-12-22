@@ -64,7 +64,9 @@ def analysis_options(counts, profile=None):
         raise ValueError("Choose the organism for this count matrix.")
     opposite = "ENSG" if organism == "mouse" else "ENSMUSG"
     if counts.gene_id.str.match(opposite + r"\d").any():
-        raise ValueError("The Ensembl gene IDs disagree with the selected organism. Check the count matrix and organism.")
+        raise ValueError(
+            "The Ensembl gene IDs disagree with the selected organism. Check the count matrix and organism."
+        )
     if not pathways or set(pathways) - {"hallmark", "reactome", "go"}:
         raise ValueError("Choose at least one pathway collection.")
     return dict(organism=organism, pathways=pathways)
@@ -163,8 +165,10 @@ def submit():
 def factorial_inputs(headers_only=False):
     """Read the same source for design preview and creation; only the new run is written."""
     profile = requested_profile(request.form)
-    root = Path(os.environ["TIFZORET_AUDIT_INPUTS"]).expanduser() if os.environ.get("TIFZORET_AUDIT_INPUTS") else (
-        profile["repo"] / profile["inputs"] if profile and profile.get("inputs") else None
+    root = (
+        Path(os.environ["TIFZORET_AUDIT_INPUTS"]).expanduser()
+        if os.environ.get("TIFZORET_AUDIT_INPUTS")
+        else (profile["repo"] / profile["inputs"] if profile and profile.get("inputs") else None)
     )
 
     def read(name, **kwargs):
@@ -180,7 +184,11 @@ def factorial_inputs(headers_only=False):
     counts = read("counts")
     if "gene_id" not in counts or "sample_id" not in samples:
         raise ValueError("Include gene_id in the count matrix and sample_id in the sample sheet.")
-    if samples.sample_id.eq("").any() or samples.sample_id.duplicated().any() or set(samples.sample_id) != set(counts) - {"gene_id"}:
+    if (
+        samples.sample_id.eq("").any()
+        or samples.sample_id.duplicated().any()
+        or set(samples.sample_id) != set(counts) - {"gene_id"}
+    ):
         raise ValueError("Sample IDs must be unique and match every sample column in the matrix.")
     options = analysis_options(counts, profile)
     if profile or request.files.get("annotation"):

@@ -109,8 +109,7 @@ def scan_fastqs(
     files = sorted(p for p in root.rglob("*") if p.name.endswith(SUFFIXES))
     if not files:
         raise SampleSheetError(
-            f"no FASTQ files under {root}\n"
-            f"  Fix: expected files ending in {' or '.join(SUFFIXES)}"
+            f"no FASTQ files under {root}\n" f"  Fix: expected files ending in {' or '.join(SUFFIXES)}"
         )
 
     result = ScanResult()
@@ -146,8 +145,7 @@ def _check_structure(result: ScanResult) -> None:
     if result.unparsed:
         names = ", ".join(p.name for p in result.unparsed[:5])
         result.warnings.append(
-            f"{len(result.unparsed)} file(s) did not match the naming pattern and "
-            f"were ignored: {names}"
+            f"{len(result.unparsed)} file(s) did not match the naming pattern and " f"were ignored: {names}"
         )
 
     lane_counts = {s: len(ends.get(1, [])) for s, ends in result.reads.items()}
@@ -159,8 +157,7 @@ def _check_structure(result: ScanResult) -> None:
         n1, n2 = len(ends.get(1, [])), len(ends.get(2, []))
         if n2 and n1 != n2:
             result.warnings.append(
-                f"{sample}: {n1} read-1 file(s) but {n2} read-2 file(s); "
-                "paired files must correspond one to one"
+                f"{sample}: {n1} read-1 file(s) but {n2} read-2 file(s); " "paired files must correspond one to one"
             )
         if not n1:
             result.warnings.append(f"{sample}: no read-1 file found")

@@ -130,6 +130,7 @@ def resolve_alignment_columns(sheet, location):
 
 def bind_received_alignments(sheet, bams, indexes):
     """Match the sheet to the receipt, including same-named BAMs in separate folders."""
+
     def match(value, files):
         relative = str(value).replace("\\", "/")
         if relative in files:
@@ -142,8 +143,12 @@ def bind_received_alignments(sheet, bams, indexes):
     matched = []
     for _, row in sheet.iterrows():
         bam = match(row.get("bam") or (row["sample"] + ".bam"), bams)
-        candidates = [p for p in indexes.values() if p.parent == bam.parent and
-                      p.name in {bam.name + ".bai", bam.stem + ".bai", bam.name + ".csi", bam.stem + ".csi"}]
+        candidates = [
+            p
+            for p in indexes.values()
+            if p.parent == bam.parent
+            and p.name in {bam.name + ".bai", bam.stem + ".bai", bam.name + ".csi", bam.stem + ".csi"}
+        ]
         if row.get("bai"):
             index = match(row["bai"], indexes)
         elif len(candidates) == 1:
@@ -161,7 +166,11 @@ def bind_received_alignments(sheet, bams, indexes):
 def custom_inputs(form, upload, received=None):
     if upload is None:
         raise ValueError("Select a tab-delimited sample sheet.")
-    sheet = upload.copy() if isinstance(upload, pd.DataFrame) else pd.read_csv(upload, sep="\t", dtype=str, keep_default_na=False)
+    sheet = (
+        upload.copy()
+        if isinstance(upload, pd.DataFrame)
+        else pd.read_csv(upload, sep="\t", dtype=str, keep_default_na=False)
+    )
     if "sample" not in sheet and "sample_id" in sheet:
         sheet.rename(columns={"sample_id": "sample"}, inplace=True)
     if "sample" not in sheet:

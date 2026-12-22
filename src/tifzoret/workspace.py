@@ -1,4 +1,5 @@
 """Local count-matrix study authoring and execution."""
+
 import fcntl
 import os
 import shutil
@@ -32,17 +33,34 @@ def gene_annotation(gene_ids, organism):
     writeLines(ifelse(is.na(symbols), "", symbols))
     """
     query = gene_ids.str.replace(r"[.]\d+$", "", regex=True).drop_duplicates()
-    result = subprocess.run(["Rscript", "--vanilla", "-e", script, package], input="\n".join(query) + "\n",
-                            text=True, capture_output=True)
+    result = subprocess.run(
+        ["Rscript", "--vanilla", "-e", script, package], input="\n".join(query) + "\n", text=True, capture_output=True
+    )
     if result.returncode:
-        raise ValueError(f"Ensembl lookup for {organism} failed. Check the organism or upload the core’s ID-to-symbol mapping.")
+        raise ValueError(
+            f"Ensembl lookup for {organism} failed. Check the organism or upload the core’s ID-to-symbol mapping."
+        )
     symbols = dict(zip(query, result.stdout.splitlines(), strict=True))
     mapped = gene_ids.str.replace(r"[.]\d+$", "", regex=True).map(symbols)
     return pd.DataFrame({"gene_id": gene_ids, "gene_symbol": mapped.where(mapped.ne(""), gene_ids)})
 
 
-def create_study(root, title, build, counts, samples, annotation, group, test, reference, block, factorial=None,
-                 *, organism="mouse", pathways=("go",)):
+def create_study(
+    root,
+    title,
+    build,
+    counts,
+    samples,
+    annotation,
+    group,
+    test,
+    reference,
+    block,
+    factorial=None,
+    *,
+    organism="mouse",
+    pathways=("go",),
+):
     if organism not in ORGANISMS:
         raise ValueError("Choose Mouse or Human.")
     scientific_name, taxonomy_id, _, builds = ORGANISMS[organism]
@@ -67,26 +85,52 @@ def create_study(root, title, build, counts, samples, annotation, group, test, r
     config["figures"]["de"]["volcano_style"] = "clipped"
     config["figures"]["group"] = group
     config["figures"]["palette"] = {reference: "#247686", test: "#B85A36"}
-    contrast = pd.DataFrame([{"contrast_id": "comparison", "factor": group, "numerator": test, "denominator": reference}])
+    contrast = pd.DataFrame(
+        [{"contrast_id": "comparison", "factor": group, "numerator": test, "denominator": reference}]
+    )
     if factorial:
         modifier, baseline, changed = factorial
         low = f"({test},{baseline}) - ({reference},{baseline})"
         high = f"({test},{changed}) - ({reference},{changed})"
         label = f"{test} vs {reference}: {changed} minus {baseline}"
         design = f"~ {group} * {modifier}"
-        config["analysis"].update(design=design, families={"crossed": {
-            "design": design, "cells": [group, modifier],
-            "estimands": [
-                {"id":"interaction", "role":"primary", "label":label,
-                 "expression": f"{high} - ({test},{baseline}) + ({reference},{baseline})"},
-                {"id":"arm_reference", "label":f"{test} vs {reference} within {baseline}", "expression":low},
-                {"id":"arm_comparison", "label":f"{test} vs {reference} within {changed}", "expression":high},
-            ]}}, modules={"factorial": True, "pathways": True, "ontology": False},
-            settings={"factorial":{"family":"crossed", "arms":["arm_reference","arm_comparison"],
-                                   "interaction":"interaction", "factors":[group,modifier]}})
-        samples = samples.assign(design_cell=samples[group]+"_"+samples[modifier])
+        config["analysis"].update(
+            design=design,
+            families={
+                "crossed": {
+                    "design": design,
+                    "cells": [group, modifier],
+                    "estimands": [
+                        {
+                            "id": "interaction",
+                            "role": "primary",
+                            "label": label,
+                            "expression": f"{high} - ({test},{baseline}) + ({reference},{baseline})",
+                        },
+                        {"id": "arm_reference", "label": f"{test} vs {reference} within {baseline}", "expression": low},
+                        {
+                            "id": "arm_comparison",
+                            "label": f"{test} vs {reference} within {changed}",
+                            "expression": high,
+                        },
+                    ],
+                }
+            },
+            modules={"factorial": True, "pathways": True, "ontology": False},
+            settings={
+                "factorial": {
+                    "family": "crossed",
+                    "arms": ["arm_reference", "arm_comparison"],
+                    "interaction": "interaction",
+                    "factors": [group, modifier],
+                }
+            },
+        )
+        samples = samples.assign(design_cell=samples[group] + "_" + samples[modifier])
         config["figures"]["group"] = "design_cell"
-        config["figures"]["palette"] = dict(zip(samples.design_cell.unique(), ["#247686","#b85a36","#745894","#a27726"], strict=True))
+        config["figures"]["palette"] = dict(
+            zip(samples.design_cell.unique(), ["#247686", "#b85a36", "#745894", "#a27726"], strict=True)
+        )
         contrast = contrast.iloc[:0]
     for name, table in (("counts", counts), ("samples", samples), ("annotation", annotation), ("contrasts", contrast)):
         table.to_csv(study / f"{name}.tsv", sep="\t", index=False)
@@ -115,8 +159,13 @@ def launch(study, *, resume=False):
             if (study / "exit").exists():
                 raise ValueError("Only an interrupted analysis can be resumed.")
             args.append("--unlock")
-        subprocess.Popen([sys.executable, "-m", "tifzoret.workspace", str(study), *args],
-                         stdout=log, stderr=subprocess.STDOUT, start_new_session=True, pass_fds=(lock.fileno(),))
+        subprocess.Popen(
+            [sys.executable, "-m", "tifzoret.workspace", str(study), *args],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            pass_fds=(lock.fileno(),),
+        )
 
 
 if __name__ == "__main__":

@@ -53,8 +53,7 @@ class Capability(str, Enum):
 #: Keyed by module name; the value is shown verbatim to the user.
 _NEEDS_FASTQ: dict[str, str] = {
     "align": (
-        "alignment is the module that consumes reads; with input_mode='bam' the "
-        "supplied alignments are used as-is"
+        "alignment is the module that consumes reads; with input_mode='bam' the " "supplied alignments are used as-is"
     ),
     "splicing": (
         "junction, exon and transcript usage require junction-aware alignments. "
@@ -332,9 +331,7 @@ def preflight(config: Config, samples: SampleSheet | None = None) -> PreflightRe
             continue
 
         if input_mode == "bam" and name in _DEGRADED_WITHOUT_FASTQ:
-            report.modules[name] = ModuleVerdict(
-                name, Capability.CONDITIONAL, _DEGRADED_WITHOUT_FASTQ[name]
-            )
+            report.modules[name] = ModuleVerdict(name, Capability.CONDITIONAL, _DEGRADED_WITHOUT_FASTQ[name])
             continue
 
         if name == "ase":
@@ -351,8 +348,7 @@ def preflight(config: Config, samples: SampleSheet | None = None) -> PreflightRe
             report.modules[name] = ModuleVerdict(
                 name,
                 Capability.CONDITIONAL,
-                "requires variants that segregate within a design cell; re-checked "
-                "after genotype QC",
+                "requires variants that segregate within a design cell; re-checked " "after genotype QC",
             )
             continue
 
