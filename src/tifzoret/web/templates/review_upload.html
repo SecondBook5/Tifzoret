@@ -1,0 +1,16 @@
+<h1>Review my experiment</h1>
+<p>Upload a raw count matrix and sample sheet to check a two-factor design and explore the comparisons it supports.</p>
+<form id="reviewUpload">
+  <section><h2>Core delivery</h2>
+    <label>Experiment name<input name="title" required maxlength="160" placeholder="Name this experiment"></label>
+    <div class="grid">
+      <label>Raw count matrix<input required name="counts" type="file" accept=".csv,.tsv,.txt"><span class="note">Gene IDs in the first column, one column per sample.</span></label>
+      <label>Sample sheet<input required name="samples" type="file" accept=".csv,.tsv,.txt"><span class="note">One row per sample, with sample_id or sample and both factor columns.</span></label>
+    </div>
+    <div id="matchIds" hidden></div>
+    <p id="uploadNotice" role="status"></p><button>Review experiment</button>
+  </section>
+</form>
+{% if reviews %}<section><h2>Saved experiment reviews</h2>{% for review in reviews %}<p><a href="{{ url_for('experiment_review.view',key=review.key) }}">{{review.title}}</a></p>{% endfor %}</section>{% endif %}
+<nav class="viewTabs" aria-label="Analysis setup"><a href="/?design=two">Set up a two-group analysis</a><a href="/?design=factorial">Set up a factorial analysis</a></nav>
+<script defer src="/web_assets/review_upload.js"></script>

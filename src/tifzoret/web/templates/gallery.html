@@ -1,0 +1,9 @@
+<section id="galleryView">
+    <h2>Figure gallery</h2>
+    <p id="editSafety" hidden><a href="{{ url_for('safety_figure.editor', key=selected) }}">Edit contrast-safety figure</a></p>
+    <label>Figure collection<select id="collection"></select></label>
+    <div id="figureCards" class="figure-cards" aria-label="Saved figures"></div>
+    <h3 id="figureTitle"></h3>
+    <img id="preview" alt="Selected engine figure" hidden>
+    <div class="toolbar"><a id="png" hidden>Export PNG</a><a id="pdf" hidden>Open PDF</a></div>
+</section>

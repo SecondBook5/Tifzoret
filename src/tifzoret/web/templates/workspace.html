@@ -1,0 +1,74 @@
+{% extends "app_shell.html" %}
+{% block title %}Expression library{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/web_assets/workspace.css">
+        <script defer src="/web_assets/jquery.min.js"></script>
+        <script defer src="/web_assets/workspace.js"></script>
+        <link rel="stylesheet" href="/web_assets/gene-explorer.css">
+        <script type="module" src="/web_assets/volcano.js"></script>
+        <script defer src="/web_assets/library.js"></script>
+        <script defer src="/web_assets/factorial.js"></script>
+        <script defer src="/web_assets/genetics.js"></script>
+        <script defer src="/web_assets/study_views.js"></script>
+        <link rel="stylesheet" href="/web_assets/pathway-explorer.css">
+        <script type="module" src="/web_assets/pathway-explorer.js"></script>
+{% endblock %}
+{% block attributes %}data-study="{{ selected or '' }}"{% endblock %}
+{% block content %}
+<header>
+                {% if overview %}<a href="{{ url_for('study_home.detail',key=overview) }}">← Study overview</a>{% else %}Bulk RNA-seq <span>/</span> Study library{% endif %}
+            </header>
+            <p id="error" role="alert" hidden></p>
+            {% if not selected %}
+                {% if not request.args.get("design") %}
+                {% if request.args.get("review") %}
+                    {% include "review_upload.html" %}
+                {% else %}
+                    <h1>Expression library</h1>
+                    <div class="toolbar"><a href="{{ url_for('uploads.home') }}">Upload files</a><a href="{{ url_for('studies.home', review=1) }}">Review an experiment</a></div>
+                    <section class="catalog"><h2>Analyses</h2>
+                    {% for study in studies %}
+                    <a href="{{ url_for('studies.home', key=study.id) }}"><strong>{{ study.title }}</strong><span>{{ study.state }}</span></a>
+                    {% else %}<p>No expression analyses yet.</p>{% endfor %}
+                    </section>
+                    {% if reviews %}<section class="catalog"><h2>Saved experiment reviews</h2>
+                    {% for review in reviews %}<a href="{{ url_for('experiment_review.view',key=review.key) }}">{{ review.title }}</a>{% endfor %}</section>{% endif %}
+                    {% if trash %}<details><summary>Removed studies</summary>{% for s in trash %}<p><button class="restore" data-id="{{ s.id }}">Restore {{ s.title }}</button></p>{% endfor %}</details>{% endif %}
+                {% endif %}
+                {% else %}
+                <h1>{{ delivery.title if delivery else 'Set up a study' }}</h1>
+                {% if delivery %}<p><a href="{{ url_for('study_home.detail', key=delivery.id) }}">Back to study</a></p>{% else %}<p>Import your core’s processed counts and metadata, then choose the comparison.</p>{% endif %}
+                <nav class="viewTabs">
+                    <a href="{{ url_for('studies.home',design='two',delivery=delivery.id if delivery else none) }}">Two-group study</a><a href="{{ url_for('studies.home',design='factorial',delivery=delivery.id if delivery else none) }}">Factorial study</a>
+                </nav>
+                {% if request.args.get("design") == "factorial" %}
+                    {% include "factorial_setup.html" %}
+                {% else %}
+                    {% include "two_group_setup.html" %}
+                {% endif %}
+                {% endif %}
+            {% else %}
+                <details class="study-actions"><summary>Study actions</summary><button id="removeStudy">Remove study from library</button></details>
+                <h1>{% for s in studies if s.id == selected %}{{ s.title }}{% endfor %}</h1><p id="state"
+                                                                                               aria-live="polite"></p>
+                <button type="button" id="resumeExpression" hidden>Resume interrupted analysis</button>
+                <details>
+                    <summary>Execution log</summary>
+                    <pre id="log"></pre>
+                </details>
+                <div id="results" hidden><label>Active contrast<select id="activeContrast">{% for c in comparisons %}<option value="{{ c.contrast_id }}">{{ c.contrast_id }}</option>{% endfor %}</select></label>
+                    <div id="auditVerdict" hidden role="note"></div>
+                    <nav class="viewTabs" id="studyViews" aria-label="Study views">
+                    </nav>
+                    {% include "pathways.html" %}
+                    {% include "audit.html" %}
+                    {% include "interaction.html" %}
+                    {% include "comparison.html" %}
+                    {% include "genes.html" %}
+                    {% include "tables.html" %}
+                    {% include "gallery.html" %}
+                    {% include "heatmap_builder.html" %}
+
+                </div>
+            {% endif %}
+{% endblock %}

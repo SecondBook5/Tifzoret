@@ -1,0 +1,16 @@
+<p id="genePrompt" role="status">Select a gene to see its expression and export a figure.</p>
+<article id="geneDetail" hidden>
+  <h3 id="geneName" aria-live="polite"></h3><p id="geneStats"></p>
+  <img id="geneFigure" alt="">
+  <p id="figureStatus" role="status"></p>
+  <div class="toolbar" id="geneExports" aria-label="Figure exports"><a id="genePdf">Export PDF</a><a id="geneSvg">Editable SVG</a><a id="genePng">PNG · 600 dpi</a></div>
+  <details class="gene-style"><summary>Edit publication style</summary>
+    <form id="geneStyle"><label>Figure title<input id="geneTitle" maxlength="140"></label>
+      <div id="geneGroupStyles"></div>
+      <label class="check"><input type="checkbox" id="reverseGroups"> Reverse group order</label>
+      <div class="plot-tools"><button type="submit">Apply style</button><button type="button" id="restoreGeneStyle">Restore defaults</button></div>
+    </form>
+  </details>
+  <div class="measurement-heading"><h4 id="measurementTitle">Expression by sample</h4><a id="geneTsv">Download TSV</a></div>
+  <div id="geneRows" class="scroll"><table><thead><tr><th>Sample ID</th><th>Group</th><th>Raw count</th><th>CPM</th></tr></thead><tbody></tbody></table></div>
+</article>

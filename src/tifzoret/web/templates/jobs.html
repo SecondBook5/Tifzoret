@@ -1,0 +1,10 @@
+{% extends "upload_base.html" %}
+{% block title %}Job tracker{% endblock %}
+{% block body_class %}jobs-page{% endblock %}
+{% block scripts %}<script defer src="/web_assets/jobs.js"></script>{% endblock %}
+{% block content %}
+<header class="tracker-heading"><h1>Job tracker</h1>
+  <span id="refresh-status" role="status">Updates every 5 seconds</span>
+</header>
+<div id="activity" data-url="{{ url_for('jobs.activity') }}">{% include "job_rows.html" %}</div>
+{% endblock %}

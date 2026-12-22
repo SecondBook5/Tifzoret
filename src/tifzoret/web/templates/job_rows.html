@@ -1,0 +1,25 @@
+{% for label, jobs in groups %}
+{% if jobs or loop.first %}
+<section class="job-section">
+  <h2>{{ label }} <span class="section-count" {% if loop.first %}id="active-job-total"{% endif %}>{{ jobs|length }}</span></h2>
+  {% if not jobs %}<p class="empty-state">No analyses are running.</p>{% endif %}
+  {% for job in jobs %}
+  <article class="job-row">
+    <div class="job-name"><span class="job-type">{{ job.kind }}</span>
+      <a class="job-link" href="{{ job.url }}">{{ job.title }}</a>
+      <time datetime="{{ job.updated }}">{{ job.updated[:10] }} {{ job.updated[11:16] }} UTC</time>
+    </div>
+    <div class="job-progress">
+      {% if job.status in ['failed','interrupted'] %}<strong>{{ job.status|capitalize }}</strong>{% endif %}
+      {% if job.steps %}
+      <span>{{ job.steps.done }} of {{ job.steps.total }} steps{% if job.status == 'running' %} · {{ (100 * job.steps.done / job.steps.total)|int }}%{% endif %}</span>
+      <progress aria-label="Workflow steps for {{ job.title }}" value="{{ job.steps.done }}" max="{{ job.steps.total }}"></progress>
+      {% elif job.status == 'running' %}<span>Waiting for a step count</span>
+      {% elif job.status == 'ready' %}<span>Inputs checked</span>
+      {% elif job.status == 'completed' %}<span>Finished</span>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endfor %}

@@ -1,0 +1,53 @@
+{% macro statistic(result, effect, adjusted) %}
+  {% if result and result[effect] is not none %}
+    <dd>{{ '%+.3g'|format(result[effect]) }} <span>FDR {{ '%.3g'|format(result[adjusted]) if result[adjusted] is not none else 'unavailable' }}</span></dd>
+  {% else %}<dd>Unavailable</dd>{% endif %}
+{% endmacro %}
+{% set interaction = comparison.interaction %}
+<section class="pw-factorial pw-card" aria-labelledby="pwFactorialTitle">
+  <h3 id="pwFactorialTitle">{{ comparison.heading }}</h3>
+  {% if comparison.order and interaction.score and interaction.score.logFC is not none and interaction.score['adj.P.Val'] is not none %}
+    {% set change = interaction.score.logFC %}
+    <p class="pw-answer">
+      {% if interaction.score['adj.P.Val'] >= comparison.threshold %}
+        The pathway score interaction does not meet FDR &lt; {{ comparison.threshold }}.
+      {% elif change != 0 %}
+        The fitted pathway score change is greater in <strong>{{ comparison.order[0 if change > 0 else 1].label }}</strong> than in {{ comparison.order[1 if change > 0 else 0].label }}.
+      {% endif %}
+      {% if interaction.flag == 'true' %}{{ interaction.note or 'Genetic background confounds this difference between groups.' }}{% endif %}
+    </p>
+  {% elif interaction.flag == 'true' %}<p class="pw-answer">{{ interaction.note or 'Genetic background confounds the interaction.' }}</p>{% endif %}
+  {% if score_panel or original %}
+    {% include "pathway_scores.html" %}
+  {% endif %}
+  {% if score_issue %}<p class="pw-note">Sample score selection unavailable. {{ score_issue }}</p>{% endif %}
+  <div class="pw-contrasts">
+    {% for row in comparison.rows %}
+    <article class="pw-contrast{% if row.interaction %} pw-interaction{% endif %}" data-result-contrast="{{ row.id }}">
+      <h4>{{ row.label }}</h4>
+      {% if row.cohort %}<p class="pw-cohort">{{ row.cohort }}</p>{% endif %}
+      <dl>
+        <dt>Ranked enrichment (NES)</dt>{{ statistic(row.enrichment, 'NES', 'padj') }}
+        <dt>Pathway score change</dt>{{ statistic(row.score, 'logFC', 'adj.P.Val') }}
+      </dl>
+      <p class="pw-verdict" data-audit="{{ row.flag }}"><strong>Genetics audit</strong>
+        {{ 'Background confounding detected' if row.flag == 'true' else 'No background confounding detected' if row.flag == 'false' else 'No verdict recorded' }}
+      </p>
+      {% if row.flag == 'true' and row.note and not row.interaction %}<p class="pw-note">{{ row.note }}</p>{% endif %}
+      {% if row.flag in ['true','false'] %}
+      <details class="pw-evidence"><summary>Audit evidence</summary>
+        {% if row.verdict.recommendation %}<p>{{ row.verdict.recommendation }}</p>{% endif %}
+        <p>{{ 'Maximum across pairs' if row.interaction else 'Compared groups' }} ·
+          {{ row.verdict.get('worst_pair_fixed') or 'Unavailable' }} fixed differences ·
+          {{ row.verdict.get('worst_pair_presence_absence') or 'Unavailable' }} presence/absence intervals</p>
+        <a href="{{ url_for('studies.home', key=run, contrast=row.id, _anchor='audit') }}">Open genetics audit</a>
+      </details>
+      {% endif %}
+      {% if row.enrichment %}
+      <a class="pw-open" data-open-contrast="{{ row.id }}" href="{{ url_for('studies.home', key=run, contrast=row.id, term=term, _anchor='pathways') }}">{{ 'View plot and genes below ↓' if row.id == current else 'Open plot and genes' }}</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p class="pw-note">NES measures enrichment among genes ranked for each contrast. Pathway score change uses scores from individual samples. Its interaction measures the difference between the two fitted changes.</p>
+</section>

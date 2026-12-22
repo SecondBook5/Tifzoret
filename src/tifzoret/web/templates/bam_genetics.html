@@ -1,0 +1,87 @@
+{% extends "app_shell.html" %}
+{% block title %}BAM genetics{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/web_assets/workspace.css">
+    <script defer src="/web_assets/jquery.min.js"></script>
+    <script defer src="/web_assets/bam_genetics.js"></script>
+{% endblock %}
+{% block attributes %}data-run="{{ selected or '' }}"{% endblock %}
+{% block content %}
+<header>{% if delivery %}<a href="{{ url_for('uploads.next_step',key=delivery.id) }}">{{ delivery.title }}</a>{% elif state and state.delivery %}<a href="{{ url_for('uploads.next_step',key=state.delivery) }}">Uploaded study</a>{% else %}<a href="/library">Study library</a>{% endif %} / Genetics</header>
+        {% set parent_study = state.study if state else study %}
+
+        <p id="notice" role="status"></p>
+        {% if not selected and not study and not delivery and not request.args.get('new') and not request.args.get('source') %}
+        <h1>Genetics audits</h1>
+        <div class="toolbar"><a href="{{ url_for('bam_genetics.index', new=1) }}">Set up a BAM audit</a></div>
+        <section class="catalog"><h2>Audit runs</h2>
+        {% for run in runs %}<a href="{{ url_for('bam_genetics.index', key=run.key) }}"><strong>{{ run.title }}</strong><span>{{ run.status|capitalize }} · {{ run.samples }} samples</span></a>
+        {% else %}<p>No BAM audits yet.</p>{% endfor %}
+        </section>
+        {% elif not selected %}
+        <h1>{{ delivery.title if delivery else 'Audit a BAM cohort' }}</h1>
+        <p>Check whether genetic differences between groups affect the interpretation of your contrasts.</p>
+        <form id="bamForm">
+            {% if study %}<input type="hidden" name="study" value="{{ study }}">{% endif %}
+            {% if delivery %}<input type="hidden" name="delivery" value="{{ delivery.id }}">
+            <p>Using {{ delivery.files|selectattr('role','equalto','bam')|list|length }} received BAM files. Choose the sample sheet and reference settings for the input check.</p>{% endif %}
+            <section>
+                <label>{{ 'Sample sheet and reference settings' if delivery else 'Source' }}
+                    <select name="source">
+                        <option value="custom">{{ 'Use my sample sheet and reference' if delivery else 'My core’s BAMs' }}</option>
+                        {% for key, profile in presets.items() %}
+                        <option value="{{ key }}" {% if suggested == key %}selected{% endif %}>{{ profile.title }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <div id="custom">
+                    {% if not delivery %}<label>Study name<input name="title" required></label>{% endif %}
+                    {% if sheet_name %}<p>Received sample sheet · {{ sheet_name }}</p>{% else %}
+                    <label>Sample sheet (tab-delimited)<input type="file" name="samples" required></label>{% endif %}
+                    {% if delivery %}
+                    <p>Use a sample or sample_id column and your design factors. Include a bam column when filenames differ from sample IDs.</p>
+                    {% else %}
+                    <p>Include a sample ID column (<code>sample</code> or <code>sample_id</code>) and your design factors. Supply a <code>bam</code> column with file paths, or enter a folder containing files named for the samples. Add a <code>bai</code> column for nonstandard index names.</p>
+                    <label>BAM folder (optional)<input name="bam_folder" placeholder="Folder containing sample.bam files"></label>
+                    {% endif %}
+                    <label>Design factor columns<input name="factors" placeholder="genotype,treatment" required></label>
+                    <div class="grid">
+                        <label>Species<select name="species"><option value="mus_musculus">Mouse</option><option value="homo_sapiens">Human</option></select></label>
+                        <label>Expected heterozygosity<select name="expectation"><option value="auto">Species default (mouse inbred, human outbred)</option><option>outbred</option><option>inbred</option><option>f1</option></select></label>
+                        <label>Genome build<input name="build" placeholder="GRCm39" required></label>
+                        <label>BAM contig names<select name="style"><option value="ucsc">chr1, chrM</option><option value="ensembl">1, MT</option></select></label>
+                    </div>
+                    <label>Uncompressed reference FASTA path<input name="fasta" required></label>
+                    <label>Matching GTF path<input name="gtf" required></label>
+                </div>
+            </section>
+            <button>Check inputs</button>
+        </form>
+        {% else %}
+        <h1>{{ state.title }}</h1>
+        {% if parent_study %}
+        <nav class="viewTabs" aria-label="Explore linked study">
+            <a href="/study/{{ parent_study }}#genes">Gene explorer</a>
+            <a href="/study/{{ parent_study }}#figures">Study figures</a>
+            <a href="/study/{{ parent_study }}#builder">Figure builder</a>
+        </nav>
+        {% endif %}
+        {% if study_figures %}
+        <section><h2>Published genetics figures</h2>
+            <p class="note">Saved PDFs from the linked study’s original genetics analysis.</p>
+            <div class="audit-figures">{% for name in study_figures %}
+                <a href="{{ url_for('audits.audit_figure', key=parent_study, figure=name) }}" target="_blank" rel="noopener">{{ name|replace('_',' ') }}</a>
+            {% if name == 'Fig4_contrast_safety' %}<a href="{{ url_for('safety_figure.editor', key=parent_study) }}">Edit contrast-safety figure</a>{% endif %}
+            {% endfor %}</div>
+        </section>
+        {% endif %}
+        <section>
+            <strong id="status">{{ state.status }}</strong> · {{ state.samples }} samples
+            <progress id="runProgress" aria-label="Workflow steps completed" hidden></progress>
+            <p id="links"></p>
+            <button id="run" hidden>Run from BAMs</button>
+        </section>
+        <section id="verdicts" hidden><h2>Contrast verdicts</h2><p>These calls assess background divergence detectable in covered RNA regions.</p></section>
+        <details><summary>Workflow log</summary><pre id="log"></pre></details>
+        {% endif %}
+{% endblock %}

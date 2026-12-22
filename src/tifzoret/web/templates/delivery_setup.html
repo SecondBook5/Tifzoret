@@ -1,0 +1,21 @@
+{% extends "upload_base.html" %}
+{% block title %}Set up study{% endblock %}
+{% block content %}
+<a href="{{ delivery.url }}">File receipt</a>
+<h1>{{ delivery.title }}</h1>
+<p>Which analysis would you like to set up?</p>
+{% if 'bam' in roles %}
+<section class="panel">
+  <h2>BAM genetics audit</h2>
+  <p>Check whether genetic background differs between the groups. This study has {{ roles.count('bam') }} BAM files and {{ roles.count('index') }} indexes.</p>
+  {% if audit %}<a class="primary-link" href="{{ url_for('bam_genetics.index', key=audit) }}">Open genetics audit</a>
+  {% else %}<a class="primary-link" href="{{ url_for('bam_genetics.index', delivery=delivery.id) }}">Set up genetics audit</a>{% endif %}
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Gene expression</h2>
+  <p>{% if 'counts' in roles and 'sheet' in roles %}Your count matrix and sample sheet are ready for design review.{% elif 'counts' in roles %}Add a sample sheet during setup to define the groups in your count matrix.{% elif 'sheet' in roles %}Add a raw count matrix during setup to use with your sample sheet.{% else %}Add a raw count matrix and sample sheet during setup to compare expression between groups.{% endif %}</p>
+  <div class="actions"><a href="{{ url_for('studies.home', design='two', delivery=delivery.id) }}">Compare two groups</a>
+  <a href="{{ url_for('studies.home', design='factorial', delivery=delivery.id) }}">Test a two-factor interaction</a></div>
+</section>
+{% endblock %}

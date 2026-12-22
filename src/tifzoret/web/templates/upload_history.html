@@ -1,0 +1,5 @@
+{% extends "upload_base.html" %}
+{% block title %}Uploaded studies{% endblock %}
+{% block content %}<h1>Uploaded studies</h1>
+{% if deliveries %}<div class="panel">{% for d in deliveries %}<a class="delivery" href="{{url_for('uploads.page',key=d.id)}}"><strong>{{d.title}}</strong><span>{{d.complete}} of {{d.files}} files received</span></a>{% endfor %}</div>{% else %}<p>No uploads yet.</p>{% endif %}
+<p><a href="{{ url_for('uploads.home') }}">Upload study files</a></p>{% endblock %}

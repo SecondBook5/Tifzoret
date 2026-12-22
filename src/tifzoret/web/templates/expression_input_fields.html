@@ -1,0 +1,9 @@
+<div class="grid">
+{% for field,role,label in [('counts','counts','Count matrix'),('samples','sheet','Sample sheet')] %}
+    {% if received_tables and role in received_tables %}
+        <p><strong>{{ label }}</strong><br>{{ received_tables[role] }} · received</p>
+    {% else %}
+        <label>{{ label }}<input required type="file" name="{{ field }}" accept=".csv,.tsv,.txt,.gz"></label>
+    {% endif %}
+{% endfor %}
+</div>

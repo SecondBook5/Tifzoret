@@ -1,0 +1,50 @@
+{% extends "app_shell.html" %}
+{% block title %}Studies{% endblock %}
+{% block body_class %}study-page entry-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='study-home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='entry.css') }}">
+<script defer src="{{ url_for('static', filename='study-search.js') }}"></script>
+{% endblock %}
+{% block content %}
+<header class="entry-heading">
+  <div><h1>Studies</h1><p>Start with files from your sequencing core or pick up a study below.</p></div>
+  <a class="entry-primary" href="{{ url_for('uploads.home') }}"><span aria-hidden="true">+</span> New study</a>
+</header>
+{% if studies or analyses %}
+<form role="search" id="library-search" hidden>
+  <label for="find-study">Find a study or analysis</label>
+  <div class="search-box"><input id="find-study" type="search" placeholder="Search by name" autocomplete="off">
+  <button type="button" id="clear-search" hidden>Clear</button></div>
+  <span id="search-status" class="visually-hidden" role="status"></span>
+</form>
+{% endif %}
+{% if studies %}
+<section class="library-group" id="uploaded-group" aria-labelledby="your-studies">
+  <h2 id="your-studies">Your studies</h2>
+  <div class="library-rows">{% for s in studies %}
+    <article class="library-row" data-name="{{ s.title }}">
+      <div><a class="record-title" href="{{ s.overview }}">{{ s.title }}</a>
+      <small>{{ ([('Count matrix' if s.matrices), ('Sample sheet' if s.sheets), ((s.bams|string ~ (' BAM' if s.bams==1 else ' BAMs')) if s.bams)] | select | join(' · ')) }}</small></div>
+      <span class="record-state">{{ s.status }}</span>
+      <a class="row-action" href="{{ s.target }}" aria-label="{{ s.action }} for {{ s.title }}">{{ s.action }} <span aria-hidden="true">→</span></a>
+    </article>
+  {% endfor %}</div>
+</section>
+{% elif not analyses %}
+<section class="entry-card"><h2>Start your first study</h2><p>Choose <strong>New study</strong>, then select the folder your core sent. You can review the files before uploading.</p></section>
+{% endif %}
+{% if analyses %}
+<details class="library-group saved-library" id="saved-group" {% if not studies %}open{% endif %}>
+  <summary>Saved analyses <span id="analysis-count">{{ analyses|length }}</span></summary>
+  <div class="library-rows">{% for run in analyses %}
+    <article class="library-row" data-name="{{ run.title }}">
+      <div><strong class="record-title">{{ run.title }}</strong></div>
+      <span class="record-state">{{ 'Results available' if run.has_results else 'Results unavailable' if run.state=='Completed' else run.state }}</span>
+      {% if run.has_results or run.state!='Completed' %}<a class="row-action" href="{{ url_for('studies.home',key=run.id) }}">{{ 'Open results' if run.has_results else 'View run' }} <span aria-hidden="true">→</span></a>{% endif %}
+    </article>
+  {% endfor %}</div>
+</details>
+{% endif %}
+<p class="entry-card" id="no-matches" hidden>No studies or saved analyses match your search.</p>
+{% endblock %}

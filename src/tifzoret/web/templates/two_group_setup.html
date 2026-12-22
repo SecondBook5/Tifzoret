@@ -1,0 +1,31 @@
+<form id="setup">
+    {% if delivery %}<input type="hidden" name="delivery" value="{{ delivery.id }}">{% endif %}
+    <section>
+        <h2>Core delivery</h2>
+        {% include "expression_input_fields.html" %}
+        <p class="note">CSV or tab-delimited files with headers. Use raw integer gene counts.</p>
+        <button type="button" id="inspect">Review files</button>
+    </section>
+    <section id="design" hidden>
+        <h2>Study design</h2>
+        <label>Study name<input name="title" required value="{{ delivery.title if delivery else '' }}"></label>
+        {% include "analysis_choices.html" %}
+        <div class="grid">
+                {% for field,label in [('gene','Gene ID column'),('sample','Sample ID column'),('group','Group column'),('block','Optional blocking factor'),('reference','Reference group'),('test','Comparison group')] %}
+                    <label>{{ label }}<select name="{{ field }}"></select></label>{% endfor %}
+                <label>
+                    Gene identifiers<select name="identifiers">
+                    <option value="symbols">Gene symbols</option>
+                    <option value="ensembl">Ensembl gene IDs</option>
+                    <option value="mapping">Upload ID-to-symbol mapping</option>
+                    </select>
+                </label>
+                <label id="mapping" hidden>
+                    Annotation table<input type="file" name="annotation">
+                </label>
+            </div>
+            <p id="direction"></p>
+            <div class="scroll" id="samples"></div>
+            <button type="submit">Validate and run study</button>
+        </section>
+    </form>

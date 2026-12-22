@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Workspace{% endblock %} · Tifzoret</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='tifzoret-rna-icon.png') }}">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  <script defer src="{{ url_for('static', filename='navigation.js') }}"></script>
+</head>
+<body class="app-shell {% block body_class %}{% endblock %}" {% block attributes %}{% endblock %}>
+  <a class="skip-main" href="#workspace-main">Skip to content</a>
+  <aside class="app-sidebar">
+    <div class="sidebar-top">
+      <a class="app-brand" href="{{ url_for('study_home.index') }}">
+        <img src="{{ url_for('static', filename='tifzoret-rna.svg') }}" width="166" height="47" alt="Tifzoret">
+      </a>
+      <button type="button" class="nav-toggle" aria-controls="workspace-nav" aria-expanded="false">Menu</button>
+    </div>
+    <nav id="workspace-nav" aria-label="Workspace">
+      {% set current = request.blueprint %}
+      {% if current in ['experiment_review','safety_figure'] or request.args.get('design') %}{% set current='studies' %}{% endif %}
+      {% if current=='uploads' and request.endpoint=='uploads.home' and not request.args.get('design') %}{% set current='new' %}{% endif %}
+      {% for name,label,route in [('study_home','Studies','study_home.index'),('jobs','Job tracker','jobs.tracker')] %}
+      <a href="{{ url_for(route) }}" {% if current==name %}aria-current="page"{% elif name=='study_home' and current=='new' %}aria-current="location"{% endif %}>{{ label }}{% if name=='jobs' %} <span id="running-count" data-url="{{ url_for('jobs.summary') }}" hidden></span>{% endif %}</a>
+      {% endfor %}
+      <details class="nav-tools" {% if current in ['uploads','studies','bam_genetics'] %}open{% endif %}><summary>Workspace tools</summary>
+        {% for name,label,route in [('new','Upload files','uploads.home'),('uploads','File receipts','uploads.history'),('studies','Expression library','studies.home'),('bam_genetics','Genetics audits','bam_genetics.index')] %}
+        <a href="{{ url_for(route) }}" {% if current==name %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      </details>
+      {% set source = delivery.id if delivery else (state.delivery if state and state.delivery else none) %}
+      {% if source %}
+      <div class="study-shortcuts"><span>This study</span>
+        <a href="{{ url_for('uploads.page', key=source) }}">File receipt</a>
+        <a href="{{ url_for('study_home.detail', key=source) }}">Study overview</a>
+      </div>
+      {% endif %}
+    </nav>
+  </aside>
+  <main id="workspace-main" tabindex="-1">{% block content %}{% endblock %}</main>
+</body>
+</html>

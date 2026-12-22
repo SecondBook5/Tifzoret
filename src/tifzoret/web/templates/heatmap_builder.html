@@ -1,0 +1,21 @@
+<details id="builder">
+    <summary>Create a custom expression heatmap</summary>
+    <label>
+        Figure title<input id="figTitle" value="Expression heatmap"></label><label>Gene symbols in row order (one per line)<textarea id="figGenes"></textarea></label><label>Sample IDs in column order (one per line; reorder or remove)<textarea id="figSamples" rows="7"></textarea>
+        </label>
+        <div class="grid">
+            <label>
+                Color palette<select id="figPalette">
+                <option>viridis</option>
+                <option>RdBu_r</option>
+                <option>magma</option>
+                <option>cividis</option>
+            </select></label><label>Expression scale<select id="figScale">
+                <option>VST</option>
+                <option>Row z-score</option>
+                </select>
+            </label>
+        </div>
+        <button id="figSave">Save figure</button><select id="savedFigures" aria-label="Saved figures"></select>
+        <div id="customPreview"></div>
+    </details>

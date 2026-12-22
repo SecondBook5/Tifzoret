@@ -1,0 +1,61 @@
+{% extends "app_shell.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body_class %}study-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='study-home.css') }}">
+<script defer src="{{ url_for('static', filename='study-home.js') }}"></script>{% endblock %}
+{% macro group(ids, label) %}{% if ids %}<details class="mouse-list"><summary aria-label="{{ label }} · {{ ids|length }} samples">{{ ids|length }} <span>{{ guide.unit|default('samples') }}</span></summary><ul>{% for id in ids %}<li>{{ id }}</li>{% endfor %}</ul></details>{% else %}0{% endif %}{% endmacro %}
+{% block content %}
+<a class="back-link" href="{{ url_for('study_home.index') }}">← Studies</a>
+<div class="study-heading"><div><p class="section-label">{{ guide.context|default('Bulk RNA-seq') }}</p><h1>{{ title }}</h1></div></div>
+{% for d in deliveries if not d.complete %}<p class="notice">Transfer incomplete · {{ d.title }} <a href="{{ url_for('uploads.page', key=d.id) }}">Resume upload</a></p>{% endfor %}
+{% if issue %}<p class="notice">{{ issue }}</p>{% endif %}
+{% if summary and summary.issues %}<details class="notice" open><summary>Review sample matching</summary><ul>{% for note in summary.issues %}<li>{{ note }}</li>{% endfor %}</ul></details>{% endif %}
+{% if summary %}
+<section class="study-box"><div class="box-head"><h2>Study design</h2><span>{{ summary.included }} included{% if summary.included!=summary.total %} of {{ summary.total }}{% endif %}</span></div>
+{% if summary.grid %}
+<p class="design-caption">{{ '2 × 2 factorial design' if summary.grid|length==2 and summary.columns|length==2 else 'Groups by two factors' }} · {{ summary.axes[0].name or summary.axes[0].field }} × {{ summary.axes[1].name or summary.axes[1].field }}</p>
+<div class="matrix-scroll"><table class="design-matrix"><thead><tr><th scope="col">{{ summary.axes[0].name or summary.axes[0].field }}</th>{% for c in summary.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead><tbody>
+{% for row,cells in summary.grid.items() %}<tr><th scope="row">{{ row }}</th>{% for c in summary.columns %}<td>{{ group(cells.get(c,[]),row ~ ' · ' ~ c) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% elif summary.groups %}{% for g in summary.groups %}<div class="plain-group"><strong>{{ g.labels|join(' · ') }}</strong>{{ group(g.ids,g.labels|join(' · ')) }}</div>{% endfor %}
+{% else %}{{ group(summary.ids,'All samples') }}{% endif %}
+{% if not summary.issues %}<p class="match-note">{% if summary.counts %}{{ summary.total }} {{ 'count column matches' if summary.total==1 else 'count columns match' }} the sample sheet.{% endif %} {% if summary.bams %}{{ summary.matched }} {{ 'BAM' if summary.matched==1 else 'BAMs' }} matched by filename.{% endif %}</p>{% endif %}
+</section>{% endif %}
+{% if results %}<div id="study-questions">{% endif %}
+{% for result in results %}
+<section class="study-box"><div class="box-head"><h2>{{ 'Study questions' if result.questions else 'Analysis status' }}</h2><span>{{ result.state }}</span></div>
+{% if results|length>1 %}<p>{{ result.title }}</p>{% endif %}
+{% for q in result.questions %}<article class="question">
+<a class="question-link" href="{{ url_for('.question',key=key,run=result.id,contrast_id=q.id) }}">
+<div><h3>{{ q.title }}</h3><p class="assessment {{ 'flagged' if q.flag=='true' }}">{{ 'Genetic background confounds this comparison.' if q.flag=='true' else 'Genetics audit supports this comparison.' if q.flag=='false' else 'Genetic background has not been assessed for this comparison.' }}</p></div>
+<span aria-hidden="true">→</span></a></article>
+{% else %}<a href="{{ url_for('studies.home',key=result.id) }}">View analysis and progress →</a>{% endfor %}</section>{% endfor %}
+{% if results %}</div>{% endif %}
+{% if not results %}<section class="study-box" id="next-step">
+{% if 'counts' in paths and 'sheet' in paths %}
+<h2>Set up expression analysis</h2><p>Review the samples and choose the comparison to run.</p>
+<div class="study-actions-row"><a class="primary-action" href="{{ url_for('studies.home', design='two', delivery=key) }}">Compare two groups</a>
+<a href="{{ url_for('studies.home', design='factorial', delivery=key) }}">Review a two-factor design</a></div>
+{% else %}
+<h2>Continue your study</h2>
+{% set pending = deliveries | rejectattr('complete') | list %}
+{% set alignments = deliveries | selectattr('has_bams') | selectattr('complete') | list %}
+{% if pending %}
+<p>Finish receiving your files to continue.</p>
+{% for d in pending %}<p><a href="{{ url_for('uploads.page',key=d.id) }}">Resume upload · {{ d.title }}</a></p>{% endfor %}
+{% else %}
+{% if alignments %}<p>Use the aligned reads to check whether genetic background could affect your comparisons.</p>
+{% for d in alignments %}<a class="primary-action" href="{{ url_for('bam_genetics.index',key=d.audit) if d.audit else url_for('bam_genetics.index',delivery=d.id) }}">{{ 'Open BAM audit' if d.audit else 'Set up BAM audit' }}{% if alignments|length>1 %} · {{ d.title }}{% endif %}</a>{% endfor %}{% endif %}
+<p>{% if 'counts' in paths %}Add the sample sheet to identify which samples belong to each group.{% elif 'sheet' in paths %}Add the raw gene count matrix to compare expression between groups.{% else %}For gene expression analysis, add a raw count matrix and a sample sheet.{% endif %}</p>
+<div class="study-actions-row"><a {% if not alignments %}class="primary-action"{% endif %} href="{{ url_for('uploads.home',into=key) }}">{{ 'Add sample sheet' if 'counts' in paths else 'Add count matrix' if 'sheet' in paths else 'Add expression files' }}</a>
+{% if candidates %}<a href="#study-files">Attach files already uploaded</a>{% endif %}</div>
+{% endif %}{% endif %}</section>{% endif %}
+<details class="study-box" id="study-files"><summary>Files and analyses <span>{{ deliveries|length }} {{ 'delivery' if deliveries|length==1 else 'deliveries' }}</span></summary>
+{% for d in deliveries %}<div class="file-row"><div><strong>{{ d.title }}</strong><small>{{ d.files }} files · {{ 'Received' if d.complete else 'Transfer incomplete' }}</small></div><div><a href="{{ url_for('uploads.page',key=d.id) }}">View files</a>
+{% if d.audit %} · <a href="{{ url_for('bam_genetics.index',key=d.audit) }}">Open BAM audit</a>{% elif d.has_bams and d.complete %} · <a href="{{ url_for('bam_genetics.index',delivery=d.id) }}">Set up BAM audit</a>{% endif %}</div></div>{% endfor %}
+<div class="study-actions-row"><a href="{{ url_for('uploads.home',into=key) }}">Upload more files</a>{% if results %}<a href="{{ url_for('studies.home',design='factorial',delivery=key) }}">Set up another analysis</a>{% endif %}</div>
+{% for kind,label,items in [('delivery','Attach an existing delivery',candidates),('result','Link a saved analysis',options)] %}{% if items %}
+<form class="attach-form" data-url="{{ url_for('study_home.add',key=key) }}" data-kind="{{ kind }}"><label>{{ label }}
+<select required><option value="">Choose {{ 'a delivery' if kind=='delivery' else 'an analysis' }}</option>{% for item in items %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}</select></label>
+<button type="submit">{{ 'Attach' if kind=='delivery' else 'Verify and link' }}</button><output role="status"></output></form>{% endif %}{% endfor %}
+</details>
+{% endblock %}

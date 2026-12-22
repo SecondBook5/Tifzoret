@@ -1,0 +1,51 @@
+{% set panel = score_panel %}
+{% set score_url = url_for('pathways.score_figure', key=run, contrast=panel.interaction, term=panel.term) if panel else '' %}
+<section id="pwSampleScores" class="pw-scores" aria-labelledby="pwScoresTitle" data-url="{{ score_url }}">
+  <h4 id="pwScoresTitle">Pathway activity heatmap</h4>
+  {% if original and panel %}
+  <div class="pw-actions" aria-label="Heatmap view">
+    <button type="button" id="pwShowSaved" aria-controls="pwSavedHeatmap" aria-pressed="true">Saved interaction heatmap</button>
+    <button type="button" id="pwShowSelected" aria-controls="pwFocusedHeatmap" aria-pressed="false">Selected pathway · {{ panel.count }} {{ 'mice' if panel.unit == 'mouse' else 'samples' }}</button>
+  </div>
+  {% endif %}
+  {% if original %}
+  <div id="pwSavedHeatmap">
+    {% if original.includes_term is defined %}<p class="pw-note">The saved interaction heatmap {{ 'includes' if original.includes_term else 'does not include' }} {{ term.replace('_', ' ') }}.</p>{% endif %}
+    {% if original.png %}<a href="{{ original.png }}"><img class="pw-saved-heatmap" src="{{ original.png }}" alt="Saved interaction pathway activity heatmap"></a>{% endif %}
+    <div class="pw-actions">
+      {% if original.pdf %}<a href="{{ original.pdf }}&amp;download=1">Download original PDF</a>{% endif %}
+      {% if original.png %}<a href="{{ original.png }}&amp;download=1">Download original PNG</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% if panel %}
+  <div class="pw-score-grid" id="pwFocusedHeatmap" {% if original %}hidden{% endif %}>
+    <div>
+      <p id="pwScoreStatus" role="status">Preparing figure…</p>
+      <img id="pwScoreImage" alt="{{ panel.title }} scores for {{ panel.count }} {{ 'mice' if panel.unit == 'mouse' else 'samples' }}, grouped by {{ panel.cells[0].arm }} and {{ panel.cells[2].arm }}. {{ panel.caption }}" hidden>
+    </div>
+    <div class="pw-score-controls">
+      <div id="pwScoreExports" class="pw-actions" aria-label="Export sample scores figure" hidden>
+        <a data-score-format="pdf">Export PDF</a><a data-score-format="svg">Editable SVG</a><a data-score-format="png">PNG · 600 dpi</a>
+      </div>
+      <details><summary>Edit figure style</summary>
+        <form id="pwScoreStyle"><label>Figure title<input name="title" maxlength="140" value="{{ panel.title }}"></label>
+          <div class="pw-score-inks">
+            {% for c in panel.cells %}<label><input type="color" name="color{{ loop.index0 }}" value="{{ c.color }}"> {{ c.arm }} · {{ c.label }}</label>{% endfor %}
+          </div>
+          <label><input name="ids" type="checkbox" {% if panel.label_ids %}checked{% endif %}> Label {{ panel.unit }} IDs</label>
+          <div class="pw-actions"><button>Apply style</button><button type="button" id="pwScoreDefaults">Restore defaults</button></div>
+        </form>
+      </details>
+      <details><summary>See all {{ panel.count }} scores</summary>
+        <div class="pw-table"><table aria-label="Individual pathway scores"><thead><tr><th>Sample ID</th><th>Group</th><th>Score</th></tr></thead><tbody>
+          {% for c in panel.cells %}{% for point in c.points %}
+          <tr><td>{{ point.sample }}</td><td>{{ c.arm }} · {{ c.label }}</td><td title="{{ point.original }}">{{ '%.6g'|format(point.score) }}</td></tr>
+          {% endfor %}{% endfor %}
+        </tbody></table></div>
+        <a href="{{ score_url }}&amp;format=tsv&amp;download=1">Download exact scores (TSV)</a>
+      </details>
+    </div>
+  </div>
+  {% endif %}
+</section>

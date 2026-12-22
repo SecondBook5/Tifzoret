@@ -1,0 +1,285 @@
+:root {
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #183f38;
+  background: #f5f7f4;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  border-bottom: 1px solid #ccd9d1;
+  background: #fff;
+}
+nav {
+  max-width: 1050px;
+  margin: auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+nav div,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+a {
+  color: #14634d;
+}
+.brand {
+  font:
+    600 28px Georgia,
+    serif;
+  text-decoration: none;
+}
+main {
+  max-width: 830px;
+  margin: 42px auto;
+  padding: 0 24px 36px;
+}
+h1 {
+  font:
+    500 clamp(32px, 5vw, 48px) / 1.14 Georgia,
+    serif;
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+}
+.panel {
+  background: white;
+  border: 1px solid #cbd9cf;
+  border-radius: 12px;
+  padding: clamp(18px, 4vw, 30px);
+  margin-bottom: 18px;
+}
+label,
+legend {
+  display: block;
+  font-weight: 600;
+}
+input {
+  font: inherit;
+  max-width: 100%;
+}
+#studyName,
+input[type="file"] {
+  display: block;
+  border: 1px solid #a9bdb2;
+  border-radius: 6px;
+  margin: 6px 0 20px;
+  padding: 9px 12px;
+  width: 100%;
+  background: #fcfdfb;
+}
+input[type="file"]::file-selector-button {
+  padding: 5px 10px;
+  margin-right: 10px;
+  border: 1px solid #b5c8be;
+  border-radius: 4px;
+  background: #e8f1eb;
+  color: #204a3e;
+}
+fieldset {
+  margin: 0 0 20px;
+  border: 0;
+  padding: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 7px;
+}
+input[type="checkbox"] {
+  accent-color: #186550;
+}
+.hint {
+  font-weight: 400;
+  color: #52675c;
+  font-size: 14px;
+}
+label .hint {
+  margin-left: 4px;
+}
+.picker-help {
+  margin: 0 0 12px;
+}
+.panel fieldset {
+  margin-bottom: 0;
+}
+button.secondary {
+  background: #edf4ef;
+  color: #204a3e;
+  border: 1px solid #9bb5a8;
+}
+button.secondary:hover {
+  background: #dfede5;
+}
+.review-heading,
+.table-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.review-heading h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.review-heading {
+  border-top: 1px solid #ccd9d1;
+  padding: 16px 0 8px;
+  margin-top: 18px;
+}
+button.text-button {
+  background: transparent;
+  color: #14634d;
+  padding: 5px;
+  text-decoration: underline;
+}
+.table-choice,
+.check-row {
+  padding: 8px 0;
+  font-weight: 400;
+  font-size: 14px;
+  border-bottom: 1px solid #e0e8df;
+}
+.table-choice select {
+  font: inherit;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #a9bdb2;
+  border-radius: 4px;
+}
+.file-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.file-label small {
+  display: block;
+  color: #52675c;
+}
+.check-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#alignments {
+  max-height: 22rem;
+  overflow: auto;
+}
+#alignmentGroup {
+  padding: 12px 0;
+}
+#alignmentGroup summary {
+  cursor: pointer;
+  color: #14634d;
+  font-weight: 600;
+}
+#selectedTotal {
+  font-weight: 600;
+  margin: 10px 0 0;
+}
+#selectionNote:empty,
+#selectionIssue:empty {
+  display: none;
+}
+#resumeSelect .actions {
+  margin: 0 0 16px;
+}
+button {
+  font: inherit;
+  background: #19614e;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 10px 18px;
+}
+button:disabled {
+  opacity: 0.5;
+}
+.file-panel {
+  overflow-x: auto;
+}
+.primary-link {
+  display: inline-block;
+  color: white;
+  background: #19614e;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+caption {
+  text-align: left;
+  font-weight: 650;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #e0e8df;
+  font-size: 14px;
+}
+.filename {
+  overflow-wrap: anywhere;
+}
+progress {
+  display: block;
+  accent-color: #19614e;
+  width: 110px;
+}
+.delivery {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #d8e3dc;
+}
+#problem {
+  color: #852c22;
+  border-left: 3px solid #ae402a;
+  padding: 8px 12px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 560px) {
+  main {
+    margin-top: 24px;
+    padding: 0 12px 20px;
+  }
+  nav {
+    padding: 10px 12px;
+    gap: 12px;
+  }
+  nav div {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .file-panel {
+    padding: 10px;
+  }
+  td,
+  th {
+    padding: 5px;
+  }
+  .delivery {
+    flex-direction: column;
+    gap: 4px;
+  }
+  progress {
+    width: 65px;
+  }
+}

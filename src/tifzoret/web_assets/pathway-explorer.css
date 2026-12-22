@@ -1,0 +1,73 @@
+.focused-pathways main {max-width:1440px;padding:clamp(22px,3vw,48px)}
+#pathwaysView {min-width:0;color:#223247}
+#pathwaysView [hidden] {display:none!important}
+#pathwaysView h2,#pathwaysView h3 {font-family:"Segoe UI",Arial,sans-serif;color:#1e334c;line-height:1.25;margin:0}
+#pathwaysView h2 {font-size:1.45rem}
+#pathwaysView h3 {font-size:1.1rem}
+#pathwaysView p {margin:8px 0 12px}
+.pw-card {background:white;border:1px solid #d7dfe7;border-radius:10px;padding:clamp(15px,2vw,25px);min-width:0}
+.pw-picker {display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,2fr);column-gap:24px;align-content:start;align-items:start}
+.pw-picker h2,.pw-picker #pathwayCohort,.pw-picker #pickStatus {grid-column:1/-1}
+.pw-picker label[for=termFilter] {grid-column:1;grid-row:3}
+.pw-picker #termFilter {grid-column:1;grid-row:4}
+.pw-picker #termCount {grid-column:2;grid-row:3}
+.pw-picker #terms {grid-column:2;grid-row:4}
+#pathwaysView label {display:block;font-weight:600;font-size:.88rem;margin:2px 0 5px}
+#pathwaysView input:not([type=color]):not([type=checkbox]),#terms {box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:8px;border:1px solid #a9b6c4;border-radius:5px;font:inherit;background:white;color:inherit}
+#terms {font-size:.9rem;padding:4px}
+#terms option {padding:3px}
+.pw-note,#curveStatus,#edgeStatus {color:#576576;font-size:.85rem}
+.pw-heading {background:transparent;padding:22px 0 4px}
+#pathwaysView .pw-kicker {margin:0 0 4px;color:#526580;font-size:.78rem;font-weight:650;letter-spacing:.04em}
+.pw-grid {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.pw-factorial {margin:12px 0 18px}
+.pw-contrasts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.pw-contrast {border:1px solid #d6dfe7;border-radius:7px;padding:13px;min-width:0}
+.pw-interaction {border-top:3px solid #5267a1;padding-top:11px;background:#f6f8fc}
+.pw-contrast h4 {font:650 1rem/1.35 "Segoe UI",sans-serif;margin:0}
+.pw-contrast .pw-cohort,.pw-contrast dd span {color:#4f5f71;font-size:.82rem}
+.pw-contrast dl {margin:12px 0}
+.pw-contrast dt {font-size:.78rem;color:#526070}
+.pw-contrast dd {font-weight:650;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.pw-contrast dd span {font-weight:400;display:inline-block;margin-left:7px}
+.pw-verdict {border-left:3px solid #aebbc8;padding-left:8px;font-size:.85rem}
+.pw-verdict strong {display:block}
+.pw-verdict[data-audit=true] {border-color:#ae731d;color:#78501e}
+.pw-verdict[data-audit=false] {border-color:#498474;color:#2b6156}
+#pathwaysView .pw-evidence {padding:0;border:0;background:transparent;margin:8px 0;font-size:.84rem}
+.pw-open {display:inline-block;margin-top:6px;font-size:.87rem}
+.pw-scores {padding:15px 0;margin:12px 0;border:0;border-block:1px solid #dce3e8;border-radius:0}
+.pw-scores h4 {margin:0;font-size:1rem}
+.pw-saved-heatmap {display:block;max-width:100%;max-height:450px;width:auto;height:auto}
+#pathwaysView .pw-scores button[aria-pressed=true] {background:#35439a;color:white}
+.pw-score-grid {display:grid;grid-template-columns:minmax(0,2.8fr) minmax(185px,1fr);gap:15px;align-items:start}
+.pw-score-grid>div {min-width:0}
+#pwScoreImage {display:block;width:100%;height:auto;max-height:none;margin:6px 0}
+#pathwaysView .pw-score-controls details {border:0;padding:8px 0;margin:0}
+.pw-score-controls summary,.pw-score-controls a {font-size:.87rem}
+.pw-score-inks label {display:flex!important;gap:7px;align-items:center}
+.pw-score-inks input {width:33px;height:24px;padding:0}
+#pwScoreStyle input[type=checkbox] {width:auto}
+.pw-score-controls .pw-table td {white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1080px){.pw-score-grid {grid-template-columns:1fr}}
+#pathwaysView .pw-factorial>.pw-note {margin-bottom:0}
+@media(max-width:1000px){.pw-contrasts {grid-template-columns:1fr}}
+#curvePreview {width:100%;height:auto;display:block;border:0}
+.pw-actions,.pw-inks {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#pathwaysView .pw-actions a,#pathwaysView .pw-actions button {width:auto;text-decoration:none;font:600 14px/1.35 "Segoe UI",sans-serif;padding:8px 12px;border:1px solid #adbcc9;border-radius:5px;background:white;color:#293c74;cursor:pointer}
+#pathwaysView .pw-actions a:first-child {background:#35439a;color:white;border-color:#35439a}
+#pathwaysView details {margin-top:12px}
+#pathwaysView summary {cursor:pointer;color:#31457c;font-weight:600}
+#curveStyle {margin-top:12px}
+.pw-inks input {display:block}
+.pw-table {max-height:305px;overflow:auto;margin-top:10px}
+.pw-table table {border-collapse:separate;border-spacing:0;width:100%;font-size:.9rem;text-align:left}
+.pw-table th {position:sticky;top:0;background:#edf2f5}
+.pw-table th,.pw-table td {padding:6px 10px;border-bottom:1px solid #e1e7eb}
+.pw-table th:last-child,.pw-table td:last-child {text-align:right;font-variant-numeric:tabular-nums}
+.pw-table tr:has([aria-current=true]) {background:#eef0fe}
+#edgeStatus {display:block;margin:5px 0 10px}
+#pathwayExpression {margin-top:16px;scroll-margin-top:14px}
+#pathwayExpression #geneView {max-width:780px}
+@media(max-width:900px){.pw-grid {grid-template-columns:1fr}}
+@media(max-width:700px){.pw-picker {display:block}.pw-picker #termCount {margin-top:12px}}

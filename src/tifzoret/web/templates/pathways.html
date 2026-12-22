@@ -1,0 +1,51 @@
+<section id="pathwaysView" data-base="{{ url_for('studies.home', key=selected) }}" data-contrast="{{ q.id if q else '' }}" {% if not q %}hidden{% endif %}>
+  <div class="pw-card pw-picker">
+    <h2>Choose a pathway</h2>
+    <p id="pathwayCohort"></p>
+    <label for="termFilter">Search pathways</label>
+    <input type="search" id="termFilter" placeholder="Pathway name or collection" autocomplete="off">
+    <label for="terms" id="termCount">Saved pathways</label>
+    <select id="terms" size="5" aria-describedby="pickStatus"></select>
+    <p class="pw-note" id="pickStatus" role="status">Loading saved pathways…</p>
+  </div>
+  <div id="pathwayResult" hidden>
+    <header class="pw-heading">
+      <p class="pw-kicker">Selected pathway</p>
+      <h2 id="pathwayTitle"></h2>
+      <p id="termStats"></p>
+    </header>
+    <div id="factorialPathway" {% if q %}data-focus-url="{{ url_for('study_home.question_pathways', key=key, run=selected, contrast_id='__contrast__') }}"{% endif %}></div>
+    <div class="pw-grid" id="pathwayPlots" tabindex="-1" role="group" aria-label="Selected contrast plot and leading-edge genes">
+      <section class="pw-card">
+        <h3>Enrichment plot</h3>
+        <p id="curveStatus" role="status"></p>
+        <img id="curvePreview" alt="" hidden>
+        <div id="curveExports" class="pw-actions" hidden><a id="curvePdf">Export PDF</a><a id="curvePng">PNG · 600 dpi</a></div>
+        <details id="curveEditor" hidden><summary>Edit publication style</summary>
+          <form id="curveStyle"><label>Figure title<input id="curveTitle" maxlength="120"></label>
+            <div class="pw-inks"><label>Positive effect<input type="color" id="positiveInk" value="#b55252"></label>
+            <label>Negative effect<input type="color" id="negativeInk" value="#39799c"></label></div>
+            <div class="pw-actions"><button>Apply style</button><button type="button" id="curveDefaults">Restore defaults</button></div>
+          </form>
+        </details>
+      </section>
+      <section class="pw-card">
+        <h3>Which genes drive the enrichment?</h3>
+        <p id="edgeSummary"></p>
+        <label for="edgeFilter">Find a leading-edge gene</label>
+        <input type="search" id="edgeFilter" placeholder="Gene symbol or ID" autocomplete="off">
+        <div class="pw-table"><table><thead><tr><th>Gene</th><th>Log₂ fold change</th></tr></thead><tbody id="drivers"></tbody></table></div>
+        <small id="edgeStatus" role="status"></small>
+        <p id="driverKey" class="pw-note" hidden>* The genetics audit flagged an overlapping interval or haplotype block for this contrast. The TSV lists the affected pairs.</p>
+        <a id="driverTsv">Download leading-edge genes (TSV)</a>
+      </section>
+    </div>
+    {% if q %}
+    <section class="pw-card" id="pathwayExpression" aria-labelledby="expressionHeading" hidden>
+      <h3 id="expressionHeading" tabindex="-1">Expression by sample</h3>
+      <div id="geneView">{% include "expression_panel.html" %}</div>
+      <a href="#pathwayTitle">↑ Back to the pathway</a>
+    </section>
+    {% endif %}
+  </div>
+</section>

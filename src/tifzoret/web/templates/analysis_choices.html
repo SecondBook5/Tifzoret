@@ -1,0 +1,17 @@
+<div class="grid" data-analysis-choices>
+  <div><label for="expression-organism">Organism</label>
+    <select id="expression-organism" name="organism" required>
+      <option value="">Choose organism</option>
+      {% for key, organism in expression_organisms.items() %}
+      <option value="{{ key }}" data-builds="{{ organism[3] | join(',') }}">{{ key | capitalize }} ({{ organism[0] }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div><label for="expression-build">Genome build</label><select id="expression-build" name="build"><option value="unspecified">Unspecified</option></select></div>
+  <fieldset class="pathway-choices">
+    <legend>Pathway collections</legend>
+    <label><input type="checkbox" name="pathways" value="hallmark" checked> Hallmark</label>
+    <label><input type="checkbox" name="pathways" value="reactome"> Reactome</label>
+    <label><input type="checkbox" name="pathways" value="go"> Gene Ontology · biological process</label>
+  </fieldset>
+</div>

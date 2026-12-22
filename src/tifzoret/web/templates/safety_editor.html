@@ -1,0 +1,21 @@
+{% extends "app_shell.html" %}
+{% block title %}Contrast safety · Figure editor{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/web_assets/workspace.css">
+<script defer src="/web_assets/jquery.min.js"></script><script defer src="/web_assets/safety_editor.js"></script>
+{% endblock %}
+{% block body_class %}editor-page{% endblock %}
+{% block attributes %}data-source="{{ digest }}"{% endblock %}
+{% block content %}
+<header><a href="/study/{{ key }}#figures">← Study figures</a></header>
+<h1>Contrast safety</h1>
+<div class="editor-layout"><section>
+<label>Figure title<input id="panelTitle" maxlength="120"></label>
+<h3>Heat scale and verdict colors</h3><div class="palette">{% for k, name in [('low','Low'),('mid','Midpoint'),('high','High'),('clean','Clean'),('flagged','Confounded')] %}
+<label>{{ name }}<input type="color" data-color="{{ k }}"></label>{% endfor %}</div>
+<h3>Contrast labels and order</h3><div id="rowSettings"></div>
+<button id="resetStyle">Restore publication defaults</button></section>
+<section><h2>Preview</h2><p id="renderState" role="status"></p><img id="panelPreview" alt="Contrast safety heatmap">
+<div class="toolbar">{% for fmt in ['pdf','svg','png'] %}<button data-format="{{fmt}}">Export {{fmt|upper}}</button>{% endfor %}</div></section></div>
+<script type="application/json" id="defaults">{{ defaults|tojson }}</script>
+{% endblock %}

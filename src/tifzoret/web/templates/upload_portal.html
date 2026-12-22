@@ -1,0 +1,69 @@
+{# Opening this template from disk should lead to the local Flask app.
+<meta http-equiv="refresh" content="0; url=http://localhost:8531/">
+<p><a href="http://localhost:8531/">Open the Tifzoret upload portal</a></p>
+#}
+{% extends "upload_base.html" %}
+{% block title %}{{ 'File receipt' if initial else 'Add files' if target else 'New study' }}{% endblock %}
+{% block body_class %}upload-page entry-page{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{{ url_for('static',filename='entry.css') }}"><script type="module" src="{{ url_for('static',filename='uploads.js') }}"></script>{% endblock %}
+{% block content %}
+<form id="newUpload" data-into="{{ target.id if target else '' }}" {% if initial %}hidden{% endif %}>
+<a class="entry-back" href="{{ url_for('study_home.detail',key=target.id) if target else url_for('study_home.index') }}">← {{ target.title if target else 'Studies' }}</a>
+<header class="entry-heading"><div><h1>{{ 'Add files' if target else 'New study' }}</h1>
+<p>{{ 'Add another delivery to this study.' if target else 'Start with the folder or files your sequencing core sent.' }}</p></div></header>
+<section class="entry-card">
+<fieldset><legend>Choose your core files</legend>
+<p class="picker-help">Select a count matrix, BAMs, or both. Include the sample sheet if you have it.</p>
+<div class="actions">
+  <button type="button" class="entry-primary" data-picker="folder">Choose folder</button>
+  <button type="button" class="secondary" data-picker="looseFiles">Choose files</button>
+</div>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<input id="looseFiles" type="file" multiple hidden>
+</fieldset>
+<details class="file-guide"><summary>Which files do I need?</summary>
+<dl><dt>Gene expression</dt><dd>A raw gene count table, with genes in rows and samples in columns. Use a CSV or tab-delimited text file.</dd>
+<dt>Sample groups</dt><dd>A sample sheet identifies each sample and its group. You can add it later.</dd>
+<dt>BAM genetics audit</dt><dd>Choose the folder containing the aligned BAMs and any BAI or CSI index files. Subfolders are included.</dd></dl></details>
+<p id="selectionNote" class="hint" role="status"></p>
+</section>
+<div id="upload-details" hidden>
+<section class="entry-card">
+<section id="review" hidden aria-label="Selected files">
+  <div class="review-heading"><h2>Review files</h2><button type="button" class="text-button" id="clearFiles">Clear selection</button></div>
+  <div id="tables"></div>
+  <details id="alignmentGroup" hidden><summary id="alignmentSummary"></summary>
+    <label class="check-row"><input type="checkbox" id="allAlignments"> Include all BAMs and indexes</label>
+    <div id="alignments"></div>
+  </details>
+  <p id="selectedTotal" role="status"></p>
+  <p id="selectionIssue" class="hint" role="status"></p>
+</section>
+</section>
+<section class="entry-card"><label for="studyName">{{ 'Delivery name' if target else 'Study name' }}</label>
+<p class="field-help" id="name-help">{{ 'Use a name that identifies this batch of files.' if target else 'Use the experiment name your lab will recognize when it returns.' }}</p>
+<input id="studyName" required maxlength="160" aria-describedby="name-help" placeholder="{{ 'e.g. Core count matrix' if target else 'e.g. PTEN lymph node response' }}">
+<button id="submitUpload" class="entry-primary" type="submit" disabled>{{ 'Upload files' if target else 'Create study and upload' }}</button>
+<p class="field-help">Files are copied to this Tifzoret workspace. You can review them before starting an analysis.</p></section>
+</div>
+</form>
+<section id="receipt" {% if not initial %}hidden{% endif %}>
+<a class="entry-back" id="receiptBack" href="{{ url_for('study_home.index') }}">← Studies</a>
+<h1 id="receiptTitle" tabindex="-1"></h1>
+<p id="deliveryStatus" role="status"></p>
+<progress id="transferProgress" aria-label="Total bytes received" max="1" value="0" hidden></progress>
+<p class="field-help" id="receiptNext"></p>
+<p id="continueStudy" {% if not initial or not initial.complete %}hidden{% endif %}><a class="primary-link" id="setupLink" {% if initial %}href="{{ url_for('study_home.detail', key=initial.id) }}"{% endif %}>Open study</a></p>
+<div class="panel file-panel"><table><caption>File receipt</caption><thead><tr><th>Filename</th><th>Type</th><th>Size</th><th>Transfer</th></tr></thead><tbody id="fileRows"></tbody></table></div>
+<div id="resumeSelect" hidden><p>Reselect the original folder or unfinished files to resume.</p>
+  <div class="actions">
+    <button type="button" class="secondary" data-picker="resumeFolder">Reselect folder</button>
+    <button type="button" class="secondary" data-picker="resumeFiles">Reselect files</button>
+  </div>
+  <input id="resumeFolder" type="file" webkitdirectory multiple hidden><input id="resumeFiles" type="file" multiple hidden>
+</div>
+<div class="actions"><button type="button" id="pause" hidden>Pause upload</button><button type="button" id="resume" hidden>Resume upload</button><a href="/upload" id="newStudy" hidden>Upload another study</a></div>
+</section>
+<p role="alert" id="problem" hidden></p>
+<script id="initial" type="application/json">{{initial|tojson}}</script>
+{% endblock %}

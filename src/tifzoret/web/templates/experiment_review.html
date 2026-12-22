@@ -1,0 +1,42 @@
+{% extends "app_shell.html" %}
+{% block title %}{{review.title}} · Experiment review{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/web_assets/workspace.css"><link rel="stylesheet" href="/web_assets/experiment_review.css">
+<script defer src="/web_assets/jquery.min.js"></script><script defer src="/web_assets/experiment_review.js"></script>
+{% endblock %}
+{% block body_class %}review-page{% endblock %}
+{% block content %}
+<header><a href="/library">Study library</a> / Experiment review</header>
+<h1>{{review.title}}</h1>
+<nav class="review-modes" aria-label="Review detail"><a href="#overview" aria-current="page">Overview</a><a href="#advanced">Advanced design</a></nav>
+<div id="overview">
+<p id="cohortSummary"></p>
+<section class="simple-review"><h2>What would you like to learn?</h2>
+<label class="question-option"><input type="radio" name="scope" value="both">Does the response differ between the two groups?</label>
+<label class="question-option"><input type="radio" name="scope" value="one">What changes within one group?</label>
+<label id="groupChoice" hidden><span>Which group?</span><select id="simpleGroup"></select></label>
+<p id="simpleAnswer" aria-live="polite"></p>
+</section></div>
+<div id="advanced" hidden>
+<p class="review-summary">{{ "{:,}".format(review.genes) }} genes · {{review.total}} matched samples · {{review.samples|length}} included</p>
+<details class="sources"><summary>Uploaded files and sample matching</summary>
+<p>Count matrix · {{review.counts}}<br>Sample sheet · {{review.sheet}}</p>
+{% if review.mapping %}{% for column,id in review.mapping.items() %}<p>{{column}} → {{id}}</p>{% endfor %}{% else %}<p>All matrix sample names match the sheet exactly.</p>{% endif %}
+{% if review.excluded %}<p>Excluded by the sheet’s include flag · {{review.excluded|join(', ')}}</p>{% endif %}
+</details>
+<div class="review-layout"><section class="design-card">
+<h2>2 × 2 factorial design</h2>
+<p id="designSubtitle"></p>
+<div class="matrix-scroll"><table id="designMatrix" aria-label="Factorial design cells"></table></div>
+<p class="note">Select a cell to check its sample IDs. Confirm that each ID represents a distinct mouse.</p>
+<div id="cellDetail" aria-live="polite"></div>
+<details id="factorSettings"><summary>Factor labels and reference levels</summary>
+<form id="editAxes"><div id="axisControls" class="grid"></div><button>Apply design labels</button><p id="editMessage" role="status"></p></form>
+</details></section>
+<section class="question-card"><h2>What do you want to compare?</h2>
+<div id="questions" role="radiogroup" aria-label="Comparison question"></div>
+<div class="comparison" aria-live="polite"><h3 id="effectType"></h3><div id="comparisonSteps"></div><p id="support"></p></div>
+</section></div></div>
+<script type="application/json" id="reviewData">{{review|tojson}}</script>
+<script type="application/json" id="savedDesign">{{design|tojson}}</script>
+{% endblock %}

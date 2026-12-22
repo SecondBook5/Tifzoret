@@ -1,0 +1,81 @@
+.study-page {background:#f6f7f3;color:#203d34;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+.study-page main {width:100%;max-width:1100px;padding:42px clamp(22px,5vw,78px) 70px;box-sizing:border-box;margin:0 auto}
+.study-page main * {box-sizing:border-box}
+.study-page main a {color:#175e4a;text-underline-offset:.2em}
+.study-heading,.box-head,.study-row,.file-row,.question,.study-actions-row,.attach-form {display:flex;align-items:center;justify-content:space-between;gap:18px}
+.study-heading {margin:10px 0 26px}
+.study-heading h1 {font:500 clamp(33px,3.5vw,52px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.section-label {font-size:.8rem;font-weight:650;letter-spacing:.05em;color:#577067;margin:0 0 10px}
+.study-page h2 {font:600 24px/1.2 Georgia,serif;margin:0}
+.study-page h3 {font:600 17px/1.35 "Segoe UI",sans-serif;margin:0}
+.study-box,.study-list {background:#fff;border:1px solid #d4dfd6;border-radius:12px}
+.study-box {padding:22px 26px;margin:0 0 16px}
+.study-list {padding:0 22px;margin-bottom:18px}
+.study-row,.file-row,.question {padding:15px 0;border-bottom:1px solid #e1e7df}
+.study-row:last-child,.file-row:last-child,.question:last-child {border-bottom:0}
+.study-row {text-decoration:none}
+.study-row:hover strong {text-decoration:underline}
+.study-row strong,.file-row strong {font-size:17px}
+.study-row span,.question-action {font-weight:600;font-size:14px}
+.study-row small,.file-row small {display:block;margin-top:3px;color:#596b62}
+.study-page main .primary-action,.attach-form button {display:inline-block;background:#195442;color:white;border:0;border-radius:6px;padding:10px 16px;text-decoration:none;font:600 15px/1.35 "Segoe UI",sans-serif;cursor:pointer}
+.primary-action,.question-action {white-space:nowrap}
+.box-head span,.study-box>summary span {color:#5c6e64;font-size:14px;font-weight:400}
+.back-link,.design-caption,.match-note {font-size:14px}
+.design-caption {margin:8px 0 15px;color:#52645b}
+.matrix-scroll {overflow-x:auto}
+.design-matrix {width:100%;border-collapse:collapse;table-layout:fixed}
+.design-matrix th,.design-matrix td {padding:9px 12px;vertical-align:top;text-align:left;border:1px solid #d8e0d6}
+.design-matrix thead {background:#eef2ea}
+.design-matrix th {font-size:14px}
+.design-matrix td {background:#fbfcf9}
+.mouse-list summary {cursor:pointer;color:#185a47;font-weight:650}
+.mouse-list summary span {font-weight:400}
+.mouse-list ul {list-style:none;padding:0;margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+.match-note {color:#39644f;margin:12px 0 0}
+.notice {border-left:3px solid #b28b46;padding:10px 15px;background:#f8f1dd}
+.question {padding:0}
+.study-page main .question-link {display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:16px 4px;text-decoration:none;color:#283974}
+.question-link:hover h3 {text-decoration:underline;text-underline-offset:.18em}
+.question-link>span {font-size:20px}
+.question p {font-size:14px;color:#52635a;margin:5px 0 0}
+.question p.assessment {color:#38634f}
+.question p.flagged {color:#845016}
+.study-actions-row {justify-content:flex-start;flex-wrap:wrap;margin:17px 0 4px}
+.study-box>summary {cursor:pointer;font-weight:650}
+.study-box>summary span {margin-left:8px}
+.attach-form {flex-wrap:wrap;justify-content:flex-start;align-items:flex-end;margin-top:20px}
+.attach-form label {display:grid;gap:4px;max-width:100%;font-size:14px;font-weight:600}
+.attach-form select {max-width:100%;width:25rem;padding:9px;color:inherit;background:white;border:1px solid #b5c8ba;border-radius:5px}
+.attach-form output {width:100%;color:#64451f}
+.plain-group {padding:8px 0}
+.study-page :focus-visible {outline:3px solid #aa7025;outline-offset:3px}
+.question-page {background:#f7f9fa;color:#191e39}
+.question-page .study-heading {margin:18px 0 24px}
+.question-page .study-heading h1 {font:650 clamp(30px,3.1vw,44px)/1.16 "Segoe UI",Arial,sans-serif;letter-spacing:-.035em}
+.question-page .study-box h2 {font:600 21px/1.35 "Segoe UI",Arial,sans-serif}
+.question-page .study-box {border-color:#d7dee4}
+.cohort-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.cohort {padding:14px 16px;border-radius:7px;background:#f2f5f9;min-width:0}
+.cohort p {margin:0}
+.cohort .cohort-role {font-size:13px;font-weight:600;color:#535f72;margin-bottom:4px}
+.cohort .cohort-size {font-size:14px;margin:4px 0 9px;color:#4f5a6d}
+.sample-ids {display:flex;flex-wrap:wrap;gap:5px 8px;padding:0;list-style:none;margin:0}
+.sample-ids li {padding:2px 6px;border:1px solid #d6dde8;border-radius:4px;background:white;font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere;max-width:100%}
+.effect-direction,.evidence-caption {font-size:14px;color:#4a586a;margin:10px 0 0}
+.audit-meaning p {max-width:75ch}
+.audit-finding {border-left:3px solid #37806c;padding:6px 10px;background:#eef6f1;color:#245c49;font-weight:600}
+.audit-finding.audit-flagged {border-color:#b48732;background:#fbf3df;color:#71491a}
+.audit-counts {display:flex;gap:12px 36px;flex-wrap:wrap;margin:14px 0 0}
+.audit-counts dt {font-size:14px;color:#4f5a6d}
+.audit-counts dd {margin:2px 0 0;font-size:18px;font-weight:650}
+.question-page main a {color:#35439a}
+.question-page main .primary-action {color:white;background:#35439a}
+@media(max-width:590px){.cohort-grid {grid-template-columns:1fr}}
+@media(max-width:760px){
+  .study-page main {padding:20px 15px 40px}
+  .study-box,.study-list {padding:16px}
+  .study-row,.file-row,.question {flex-wrap:wrap;gap:8px}
+  .study-heading {gap:10px}
+  .design-matrix th,.design-matrix td {padding:7px}
+}

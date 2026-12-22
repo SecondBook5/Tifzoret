@@ -1,0 +1,70 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  align-items: start;
+  min-height: 100vh;
+  margin: 0;
+}
+.app-shell > main {min-width: 0}
+.app-sidebar {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 29px 16px;
+  background: #f0f3f7;
+  color: #25304a;
+  border-right: 1px solid #d5dce5;
+  font: 15px/1.45 "Segoe UI", sans-serif;
+}
+.sidebar-top {padding: 0 9px 25px}
+.app-brand {font: 600 31px/1.2 Georgia, serif; letter-spacing: -.7px}
+.app-sidebar a {display: block; color: inherit; text-decoration: none}
+.app-sidebar .app-brand {display: inline-flex; align-items: center; gap: 9px}
+.app-brand img {display: block; flex: none; width:166px; height:auto}
+.app-sidebar nav {display: grid; margin: 0; padding: 0; max-width: none; gap: 4px; justify-content: stretch}
+.app-sidebar nav a {padding: 9px 12px; border-radius: 6px}
+.app-sidebar nav a:hover, .app-sidebar nav a:focus-visible {background: #e0e6ef}
+.app-sidebar nav [aria-current] {background: #293460; color: #fff; font-weight: 650}
+.app-sidebar nav a[aria-current]:hover {background:#35447c}
+.nav-tools {border-top:1px solid #d1d9e3;margin-top:16px;padding-top:12px}
+.nav-tools summary {cursor:pointer;padding:8px 10px;color:#495871;font-size:14px}
+#running-count {float: right; font-size: 12px; font-weight: 500; line-height: 22px}
+.app-sidebar .study-shortcuts {display: grid; margin: 18px 0 0; border-top: 1px solid #d1d9e3; padding-top: 14px; gap: 0}
+.study-shortcuts > span {padding: 0 12px 6px; color: #495871; font-size: 13px}
+.nav-toggle {display: none}
+.skip-main {position: fixed; left: 8px; top: -100px; z-index: 10; background: white; color: #183e39; padding: 8px}
+.skip-main:focus {top: 8px}
+.upload-page > main {width: 100%; box-sizing: border-box; margin: 40px auto}
+.catalog a {display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid #d6dfd7}
+.catalog a:hover strong, .job-link:hover {text-decoration: underline}
+.catalog a span {font-size: 14px; color: #4a655b}
+.jobs-page > main {box-sizing: border-box; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px clamp(20px,4vw,64px)}
+.tracker-heading {display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: transparent; border: none}
+.tracker-heading h1 {margin: 0}
+#refresh-status, .job-name time, .job-type {font-size: 13px; color: #50655c}
+.job-section {background: white; border: 1px solid #ccd8cf; border-radius: 10px; padding: 16px 22px 4px; margin: 22px 0}
+.job-section h2 {display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: 19px}
+.section-count {font-size: 15px; font-weight: 500; color: #52695d}
+.empty-state {color: #52695d}
+.job-row {display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 26%); gap: 18px; align-items: center; padding: 15px 0; border-top: 1px solid #e0e7e0}
+.job-name, .job-progress {display: grid; gap: 4px; min-width: 0}
+.job-link {color: #154d3d; font-size: 17px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere}
+.job-progress {font-size: 14px}
+.job-progress progress, #runProgress {width: 100%; height: 9px; accent-color: #27735c}
+#runProgress {display: block; max-width: 440px; margin: 12px 0}
+@media (max-width: 760px) {
+  .app-shell {display: block}
+  .app-sidebar {position: static; height: auto; padding: 12px 16px}
+  .sidebar-top {display: flex; align-items: center; justify-content: space-between; padding: 0}
+  .app-brand {font-size: 25px}
+  .app-brand img {width: 139px; height: auto}
+  .collapsible .nav-toggle {display: block; width: auto; font: inherit; color: #25304a; background: transparent; border: 1px solid #97a6bb; border-radius: 5px; padding: 4px 12px}
+  .app-sidebar nav {margin-top: 12px}
+  .collapsible:not(.expanded) nav {display: none}
+  .upload-page > main {margin: 24px auto}
+  .jobs-page > main {padding: 24px 16px}
+  .catalog a, .job-row {display: grid; grid-template-columns: 1fr; gap: 8px}
+}

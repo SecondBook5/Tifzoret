@@ -1,0 +1,30 @@
+<form id="cross">
+    <section>
+        <h2>Two-factor interaction</h2>
+        {% if delivery %}
+        <input type="hidden" name="delivery" value="{{ delivery.id }}">
+        <input type="hidden" name="source" value="delivery">
+        {% include "expression_input_fields.html" %}
+        <label>Optional gene annotation<input type="file" name="annotation"></label>
+        {% else %}
+        <label>
+            Input dataset<select name="source">
+            <option value="upload">Upload counts and sample sheet</option>
+            <option value="pten">Existing PTEN × B16F10 mouse study</option>
+            </select>
+        </label>
+        <div id="crossFiles">
+            <label>
+                Counts (gene_id)<input type="file" name="counts"></label><label>Sample sheet (sample_id)<input type="file" name="samples"></label><label>Optional gene annotation<input type="file" name="annotation">
+                </label>
+            </div>
+        {% endif %}
+            <button id="inspectCross" type="button">Review factorial design</button>
+        </section>
+        <section id="crossDesign" hidden>
+            <h2>Design and direction</h2>
+            <label>Study name<input name="title" required value="{{ delivery.title if delivery else '' }}"></label>
+            {% include "analysis_choices.html" %}
+            <p id="presetResources" hidden>PTEN preset · Mouse (GRCm39) · saved Hallmark and Reactome collections</p>
+            <div class="grid">
+                {% for k,l in [('a','Response factor'),('a0','Response reference'),('a1','Response comparison'),('b','Modifying factor'),('b0','Modifier reference'),('b1','Modifier comparison')] %}<label>{{ l }}<select name="{{ k }}"></select></label>{% endfor %}</div><p id="crossDirection"></p><div id="crossCells" class="scroll"></div><p>Fits both within-group effects and their difference using one DESeq2 model. Includes QC, pathway enrichment and factorial figures. Each sample should represent an independent biological replicate.</p><button>Run factorial analysis</button></section></form>

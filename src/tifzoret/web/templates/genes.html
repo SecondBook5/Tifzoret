@@ -1,0 +1,19 @@
+<section id="geneView" data-base="{{ url_for('studies.home', key=selected) }}" data-contrast="{{ q.id if q else '' }}">
+  <h2>Gene expression</h2>
+  <p id="contrastInfo"></p>
+  <div class="gene-grid">
+    <div class="gene-pane">
+      <h3>Volcano plot</h3>
+      <p>Click a point or search for a gene to see the expression of each sample.</p>
+      <canvas id="volcano" width="640" height="410" aria-label="Differential expression volcano plot. Use the gene search to select a point by name."></canvas>
+      <div class="plot-tools" aria-label="Volcano zoom"><button id="zoomIn">Zoom in</button><button id="zoomOut">Zoom out</button><button id="zoomFocus">Central range</button><button id="zoomFull">Full range</button></div>
+      <p class="note" id="zoomInfo"></p><p class="note" id="volcanoNote" role="status"></p>
+      <label for="geneSearch">Find a plotted gene</label>
+      <input type="search" id="geneSearch" placeholder="Gene symbol or ID" autocomplete="off">
+      <div id="geneMatches"></div>
+    </div>
+    <div class="gene-pane">
+      {% include "expression_panel.html" %}
+    </div>
+  </div>
+</section>

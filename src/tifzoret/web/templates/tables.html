@@ -1,0 +1,20 @@
+<section id="tableView">
+    <h2>Results explorer</h2>
+    <div class="grid">
+        <label>
+            Analysis table<select id="tables">
+        </select></label><label>Search results<input id="search" type="search" placeholder="Gene, pathway or sample">
+        </label>
+    </div>
+    <details>
+        <summary>Arrange table columns</summary>
+        <div class="toolbar">
+            <select id="orderColumn" aria-label="Column to move">
+            </select><button id="earlier">Move left</button><button id="later">Move right</button><button id="resetOrder">Reset order</button>
+        </div>
+    </details>
+    <div class="scroll" id="data"></div>
+    <div class="toolbar">
+        <button id="prev">Previous</button><span id="range"></span><button id="next">Next</button><a id="tsv">Download TSV</a>
+    </div>
+</section>

@@ -1,0 +1,16 @@
+{% extends "app_shell.html" %}
+{% block title %}Pathways · {{ q.title }}{% endblock %}
+{% block body_class %}study-page question-page focused-pathways{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='study-home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='gene-explorer.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='pathway-explorer.css') }}">
+<script defer src="{{ url_for('static', filename='jquery.min.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='pathway-explorer.js') }}"></script>
+{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('.question', key=key, run=selected, contrast_id=q.id) }}">← Study question</a>
+<header class="study-heading"><div><p class="section-label">{{ title }} / Pathways</p><h1>{{ q.title }}</h1></div></header>
+{% if q.flag=='true' %}<p class="notice">Genetic background confounds this comparison. <a href="{{ q.audit_url }}">View audit evidence</a></p>{% endif %}
+{% include "pathways.html" %}
+{% endblock %}

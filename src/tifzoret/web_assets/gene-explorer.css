@@ -1,0 +1,33 @@
+.focused-genes {background:#f7f9fa;color:#191e39}
+.focused-genes main {max-width:1480px;padding:clamp(22px,3.3vw,56px)}
+.focused-genes .study-heading h1 {font:650 clamp(27px,3vw,43px)/1.13 "Segoe UI",sans-serif}
+#geneView {min-width:0}
+#geneView .gene-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+#geneView .gene-pane {min-width:0;padding:clamp(12px,1.6vw,24px);border:1px solid #d5dce3;border-radius:9px;background:white}
+#geneView h3 {margin:0 0 6px;color:#183b56;overflow-wrap:anywhere}
+#geneView p {margin:8px 0 13px}
+#contrastInfo {color:#506074}
+#geneView .note,#geneStats,#figureStatus {font-size:13px;color:#556274}
+#geneView .plot-tools,#geneView .toolbar,.measurement-heading {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#geneView button,#geneView .toolbar a {border:1px solid #afbdcc;background:white;color:#293c74;border-radius:5px;font:600 13px/1.35 "Segoe UI",sans-serif;padding:7px 10px;cursor:pointer;text-decoration:none;width:auto}
+#geneView .toolbar a:first-child {background:#35439a;color:white;border-color:#35439a}
+#geneView input:not([type=checkbox]) {width:100%;max-width:100%;padding:7px 9px;border:1px solid #a9b5c3;border-radius:5px;font:inherit;box-sizing:border-box}
+#geneView canvas {width:100%;height:auto;cursor:crosshair}
+#geneFigure {width:100%;height:auto;max-height:410px;margin:8px auto;object-fit:contain;display:block}
+#geneView label {display:block;font-size:14px;font-weight:600}
+#geneView details {padding:10px 0;background:white;border:0;border-block:1px solid #dde3eb;border-radius:0;margin:16px 0}
+#geneView summary {cursor:pointer;font-size:14px;font-weight:600;color:#35439a}
+#geneStyle {margin-top:12px;display:grid;gap:10px}
+.group-style {display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end;margin-top:10px}
+#geneView .group-style input[type=color] {padding:2px;width:50px;height:33px;display:block}
+#geneView input[type=checkbox] {width:auto}
+.measurement-heading {justify-content:space-between}
+.measurement-heading h4 {margin:0}
+.measurement-heading a {font-size:14px}
+#geneView .scroll {margin-top:8px;overflow:auto;max-height:430px}
+#geneRows table {border-collapse:collapse;width:100%;font-size:13px}
+#geneRows th,#geneRows td {text-align:left;padding:6px 7px;border-bottom:1px solid #e2e7ed;white-space:nowrap}
+#geneRows th {background:#f1f4f7}
+#geneMatches button {margin:4px 4px 0 0}
+#geneView [hidden] {display:none!important}
+@media(max-width:1000px){#geneView .gene-grid {grid-template-columns:1fr}}

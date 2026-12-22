@@ -1,0 +1,50 @@
+{% extends "app_shell.html" %}
+{% block title %}{{ q.title }}{% endblock %}
+{% block body_class %}study-page question-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='study-home.css') }}">{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('.detail', key=key, _anchor='study-questions') }}">← {{ title }}</a>
+<header class="study-heading"><h1>{{ q.title }}</h1></header>
+
+<section class="study-box" aria-labelledby="comparison-heading">
+  <h2 id="comparison-heading">{{ 'Mice' if unit=='mice' else 'Samples' }} in this comparison</h2>
+  {% if groups %}
+  <div class="cohort-grid">
+    {% for g in groups %}
+    <section class="cohort" aria-labelledby="group-{{ loop.index }}">
+      <p class="cohort-role">{% if pair %}{{ 'Reference group' if loop.first else 'Comparison group' }}{% else %}Model weight {{ '%+g'|format(g.weight) }}{% endif %}</p>
+      <h3 id="group-{{ loop.index }}">{{ g.label }}</h3>
+      <p class="cohort-size">{{ g.samples|length }} {{ unit if g.samples|length!=1 else 'mouse' if unit=='mice' else 'sample' }}</p>
+      <ul class="sample-ids">{% for sample in g.samples %}<li>{{ sample }}</li>{% endfor %}</ul>
+    </section>
+    {% endfor %}
+  </div>
+  {% if pair %}<p class="effect-direction">A positive log₂ fold change means higher expression in the comparison group relative to the reference group.</p>
+  {% else %}<p class="effect-direction">The model combines the group estimates using the weights shown.</p>{% endif %}
+  {% else %}<p>Sample membership is unavailable for this saved result. {{ issue }}</p>{% endif %}
+</section>
+
+<section class="study-box audit-meaning" aria-labelledby="audit-heading">
+  <h2 id="audit-heading">What does the genetics audit mean?</h2>
+  {% if q.flag in ['true','false'] %}
+  <p class="audit-finding {{ 'audit-flagged' if q.flag=='true' }}">
+    {{ 'Genetic background confounds this comparison.' if q.flag=='true' else 'The audit found no evidence of background confounding for this comparison.' }}
+  </p>
+  {% if q.interpretation %}<p>{{ q.interpretation }}</p>{% elif q.flag=='true' %}<p>Inherited differences between the groups could also explain the expression differences.</p>{% endif %}
+  {% if q.note %}<p>{{ q.note }}</p>{% endif %}
+  <dl class="audit-counts">
+    {% for field,label in [('worst_pair_fixed','Fixed genetic differences'), ('worst_pair_presence_absence','Presence/absence intervals')] %}
+    <div><dt>{{ label }}</dt><dd>{{ q.verdict[field] if q.verdict.get(field) not in (none,'','NA') else 'Unavailable' }}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="evidence-caption">The audit checks for variant sites that distinguish the groups and intervals with RNA-seq coverage in one group but little or none in the other.{% if q.verdict.kind=='interaction' %} Each count is the largest seen across pairs of groups in this contrast.{% endif %}{% if q.flag=='false' and q.verdict.get('worst_pair_fixed') not in (none,'','NA') and q.verdict.get('worst_pair_presence_absence') not in (none,'','NA') %} Both counts were below the audit’s thresholds for flagging this comparison.{% endif %}</p>
+  {% else %}
+  <p>No genetics verdict is recorded for this contrast.</p>
+  {% endif %}
+  <div class="study-actions-row">
+    <a class="primary-action" href="{{ q.audit_url if q.flag=='true' else q.genes_url }}">{{ 'View audit evidence' if q.flag=='true' else 'Explore gene expression' }}</a>
+    {% if q.pathways_url %}<a href="{{ q.pathways_url }}">Explore pathways</a>{% endif %}
+    {% if q.flag=='true' %}<a href="{{ q.genes_url }}">Explore gene expression</a>{% elif q.flag=='false' %}<a href="{{ q.audit_url }}">View audit evidence</a>{% endif %}
+  </div>
+</section>
+{% endblock %}
