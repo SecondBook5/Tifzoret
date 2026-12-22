@@ -1,0 +1,40 @@
+name: A method or input the engine should support
+description: An input format, statistical method, figure or output it does not handle yet.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to analyse
+      description: >-
+        The data you have and the question you are asking of it. Describe the
+        study, not the code change: the design usually decides where the support
+        belongs.
+    validations:
+      required: true
+  - type: textarea
+    id: blocked
+    attributes:
+      label: Where the engine stops
+      description: What you tried, and what it could not do.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: The method, if you have one in mind
+      description: >-
+        A package, a Bioconductor workflow or a paper. A method with a published
+        evaluation on data like yours is much easier to add than one without.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Where this would live
+      description: >-
+        The engine names no study: cohort labels, factor vocabularies, paths and
+        gene sets belong to a study, not here. See "Conventions the tests
+        enforce" in CONTRIBUTING.md.
+      options:
+        - label: A stage or option in the engine, so every study would get it
+        - label: Configuration, in project.yaml or an audit profile
+        - label: I am not sure
