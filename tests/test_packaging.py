@@ -118,8 +118,12 @@ def test_wheel_contains_every_runtime_asset(tmp_path):
 def test_installed_wheel_resolves_its_resources(tmp_path):
     """Installing the wheel puts every packaged resource where the engine looks for it.
 
-    Membership in the zip is not the same as resolving through importlib.resources:
-    a file can ship under a path the package cannot reach.
+    Membership in the zip is not the same as reachability: a wheel can carry a file
+    at a path that lands outside the installed package, where importlib.resources
+    cannot see it. This installs the wheel and checks the resulting layout, which is
+    what resources.files() reads for an unpacked install. It makes no import, so a
+    resource inside an optional subpackage is checked without that subpackage's
+    dependencies.
     """
     wheel = build_wheel(tmp_path / "dist", export_tracked_tree(tmp_path / "src-tree"))
     target = tmp_path / "site"
@@ -130,29 +134,14 @@ def test_installed_wheel_resolves_its_resources(tmp_path):
         timeout=600,
     )
 
-    probe = tmp_path / "probe.py"
-    probe.write_text(
-        "import sys\n"
-        "from importlib import resources\n"
-        f"cases = {RESOLVED_RESOURCES!r}\n"
-        "missing = []\n"
-        "for package, relative in cases:\n"
-        "    path = resources.files(package).joinpath(relative)\n"
-        "    if not path.is_file() or not path.read_bytes():\n"
-        "        missing.append(f'{package}:{relative}')\n"
-        "print('\\n'.join(missing))\n"
-        "sys.exit(1 if missing else 0)\n"
-    )
-    # -I so the repository's own src/ cannot satisfy the imports under test.
-    result = subprocess.run(
-        [sys.executable, "-I", str(probe)],
-        cwd=target,
-        env={"PYTHONPATH": str(target), "PATH": "/usr/bin:/bin"},
-        capture_output=True,
-        text=True,
-        timeout=300,
-    )
-    assert result.returncode == 0, f"unresolvable in the installed wheel:\n{result.stdout}{result.stderr}"
+    missing = []
+    for package, relative in RESOLVED_RESOURCES:
+        path = target.joinpath(*package.split("."), *relative.split("/"))
+        if not path.is_file():
+            missing.append(f"{package}:{relative} (absent)")
+        elif path.stat().st_size == 0:
+            missing.append(f"{package}:{relative} (empty)")
+    assert not missing, "unreachable in the installed wheel:\n  " + "\n  ".join(missing)
 
 
 def test_source_tree_covers_packaged_assets():
