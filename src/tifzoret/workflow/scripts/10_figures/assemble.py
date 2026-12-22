@@ -284,8 +284,7 @@ def assemble(
         panel_h = source_height * panel_scale
         x = block_left + (block_width - panel_w) / 2
         y = block_bottom + (block_height - panel_h) / 2
-        source_page.add_transformation(Transformation().scale(panel_scale).translate(x, y))
-        output_page.merge_page(source_page)
+        output_page.merge_transformed_page(source_page, Transformation().scale(panel_scale).translate(x, y))
         if panel_options.get("show_panel_label", True):
             output_page.merge_page(
                 _label_overlay(
