@@ -7,7 +7,9 @@ SELF = Path(__file__).resolve()
 
 # Directories/artifacts that are never part of the engine's source tree.
 _SKIP_DIRS = {"__pycache__", ".pytest_cache"}
-_SCAN_DIRS = ("src", "docs", "tests")
+# ".github" is as public as source: the workflow definitions and the issue and
+# pull request templates are the first files many visitors read.
+_SCAN_DIRS = ("src", "docs", "tests", ".github")
 # Root files that must also stay project-agnostic: the two docs plus the
 # packaging/citation metadata, where a study name is just as damaging as in
 # source (a leaked token in pyproject/MANIFEST/environment/CITATION ships too).
