@@ -1,3 +1,15 @@
+# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
+# │ STAGE:     04_enrichment / score_heatmap.R
+# │ WHAT:      Pathway activity heatmap constructor (sourced, not a rule)
+# │ WHY:       One definition of the pathway activity heatmap, so the batch figure
+# │            and a single-pathway export share their styling and scale
+# │ HOW:       pathway_score_heatmap wraps ComplexHeatmap with the condition strip,
+# │            row and column labels, and the diverging z-score ramp
+# │ INPUTS:    Called with a score matrix and its condition annotation in memory
+# │ PRODUCES:  No files; returns a ComplexHeatmap object to its caller
+# │ CALLED BY: pathways.R and export_score_heatmap.R, which source this file
+# │ ENV:       workflow/envs/r.yaml
+# └─────────────────────────────────────────────────────────────────
 # Figure 1F constructor shared by analysis runs and selected-pathway exports.
 pathway_score_heatmap <- function(values, conditions, condition_colors, row_labels, column_labels, title, ...) {
   gsva_top_annotation <- ComplexHeatmap::HeatmapAnnotation(

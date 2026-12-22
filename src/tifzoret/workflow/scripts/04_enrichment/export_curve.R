@@ -1,4 +1,17 @@
 #!/usr/bin/env Rscript
+# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
+# │ STAGE:     04_enrichment / export_curve.R
+# │ WHAT:      Render one GSEA curve from a finished run
+# │ WHY:       Lets the browser workspace export a selected pathway's curve without
+# │            refitting the study
+# │ HOW:       Reads the stage's saved ranks, gene sets and enrichment row, then
+# │            draws them through curve_style.R with the supplied audit caption
+# │ INPUTS:    pathways/tables/{fgsea.tsv, curve_inputs.rds}, a pathway term, a
+# │            destination path and a verdict caption
+# │ PRODUCES:  The requested curve figure at the destination path
+# │ CALLED BY: The study workspace pathway view (src/tifzoret/web/pathways.py)
+# │ ENV:       workflow/envs/r.yaml
+# └─────────────────────────────────────────────────────────────────
 args <- commandArgs(TRUE)
 script_path <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value=TRUE)[1])
 source(file.path(dirname(script_path), "..", "utils.R"))

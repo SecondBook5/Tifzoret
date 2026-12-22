@@ -1,3 +1,16 @@
+# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
+# │ STAGE:     04_enrichment / curve_style.R
+# │ WHAT:      Shared GSEA curve constructors (sourced, not a rule)
+# │ WHY:       Keeps the running-enrichment figure identical between the batch
+# │            stage and the interactive export, so a scientist's downloaded
+# │            panel matches the published one
+# │ HOW:       read_gmt parses the gene sets, running_enrichment walks the ranked
+# │            list, build_curve composes the stacked multitrack with patchwork
+# │ INPUTS:    Called with a rank vector and gene sets already in memory
+# │ PRODUCES:  No files; returns a patchwork object to its caller
+# │ CALLED BY: pathways.R and export_curve.R, which source this file
+# │ ENV:       workflow/envs/r.yaml
+# └─────────────────────────────────────────────────────────────────
 read_gmt <- function(path) {
   lines <- readLines(path, warn = FALSE)
   lines <- lines[nzchar(trimws(lines))]

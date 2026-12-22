@@ -1,4 +1,17 @@
 #!/usr/bin/env Rscript
+# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
+# │ STAGE:     04_enrichment / export_score_heatmap.R
+# │ WHAT:      Render one pathway's activity heatmap from a finished run
+# │ WHY:       Lets the browser workspace export a selected pathway's activity panel
+# │            with the same renderer the batch stage used
+# │ HOW:       Reads the saved sample-score matrix, takes the requested row, and
+# │            draws it through score_heatmap.R with the supplied options
+# │ INPUTS:    The saved score matrix, a pathway term, a JSON options file carrying
+# │            groups, scale and caption, and a destination path
+# │ PRODUCES:  The requested heatmap figure at the destination path
+# │ CALLED BY: The study workspace pathway view (src/tifzoret/web/pathways.py)
+# │ ENV:       workflow/envs/r.yaml
+# └─────────────────────────────────────────────────────────────────
 # Render a selected row of the saved pathway activity matrix with the Figure 1F constructor.
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 4L)
