@@ -64,16 +64,36 @@ gene_symbols <- annotation$gene_symbol[match(rownames(counts), annotation$gene_i
 gene_symbols[is.na(gene_symbols)] <- rownames(counts)[is.na(gene_symbols)]
 mitochondrial <- grepl("^mt-", gene_symbols, ignore.case = TRUE)
 library_sizes <- colSums(counts)
+# A zero mitochondrial fraction is ambiguous. It means either genuinely clean RNA or
+# that the mitochondrial genome was never counted -- no MT genes in the annotation, or
+# MT genes annotated but carrying no reads at all, which happens with a reference built
+# without the MT contig or an alignment that discarded it. Reporting 0 for the second
+# case is a false clean bill: it reads as an unusually good sample when in fact the
+# measurement was not made. The two cannot be told apart from the counts, so the metric
+# is NA whenever nothing was counted, and NA travels through the table, the figure and
+# the summary as "not measured" instead of as a pass.
+mitochondrial_counts <- if (any(mitochondrial)) {
+  as.numeric(colSums(counts[mitochondrial, , drop = FALSE]))
+} else {
+  rep(0, ncol(counts))
+}
+mitochondrial_measured <- sum(mitochondrial_counts) > 0
+mitochondrial_fraction <- if (mitochondrial_measured) {
+  mitochondrial_counts / pmax(library_sizes, 1)
+} else {
+  rep(NA_real_, ncol(counts))
+}
+if (!mitochondrial_measured) {
+  message(sprintf(
+    "QC: mitochondrial fraction not measured (%d MT genes annotated, %s carrying counts); reporting NA",
+    sum(mitochondrial), if (any(mitochondrial)) "none" else "none annotated"))
+}
 library_metrics <- data.frame(
   sample_id = colnames(counts),
   library_size = as.numeric(library_sizes),
   detected_genes = as.numeric(colSums(counts > 0)),
   zero_fraction = as.numeric(colMeans(counts == 0)),
-  mitochondrial_fraction = if (any(mitochondrial)) {
-    as.numeric(colSums(counts[mitochondrial, , drop = FALSE]) / pmax(library_sizes, 1))
-  } else {
-    rep(0, ncol(counts))
-  },
+  mitochondrial_fraction = mitochondrial_fraction,
   stringsAsFactors = FALSE
 ) %>%
   left_join(metadata %>% tibble::rownames_to_column("metadata_row") %>% select(-metadata_row), by = "sample_id")
@@ -304,10 +324,17 @@ write_json_file(list(
   correlation_condition_legend = FALSE
 ), file.path(dirs$tables, "pca_correlation_layout.json"))
 
+# a metric that was not measured is dropped rather than drawn as an empty facet, which
+# would otherwise read as a panel of zeros
+METRIC_LABELS <- c(library_size = "Library size", detected_genes = "Detected genes",
+                   zero_fraction = "Zero-count fraction",
+                   mitochondrial_fraction = "Mitochondrial fraction")
+metric_cols <- names(METRIC_LABELS)[
+  vapply(names(METRIC_LABELS), function(m) any(!is.na(library_metrics[[m]])), logical(1))]
 metrics_long <- library_metrics %>%
-  select(sample_id, all_of(group_col), library_size, detected_genes, zero_fraction, mitochondrial_fraction) %>%
-  pivot_longer(c(library_size, detected_genes, zero_fraction, mitochondrial_fraction), names_to = "metric", values_to = "value") %>%
-  mutate(metric = factor(metric, levels = c("library_size", "detected_genes", "zero_fraction", "mitochondrial_fraction"), labels = c("Library size", "Detected genes", "Zero-count fraction", "Mitochondrial fraction")))
+  select(sample_id, all_of(group_col), all_of(metric_cols)) %>%
+  pivot_longer(all_of(metric_cols), names_to = "metric", values_to = "value") %>%
+  mutate(metric = factor(metric, levels = metric_cols, labels = METRIC_LABELS[metric_cols]))
 metrics_plot <- ggplot(metrics_long, aes(sample_id, value, fill = .data[[group_col]])) +
   geom_col(width = 0.72) +
   facet_wrap(~ metric, scales = "free_y", ncol = 2) +
@@ -451,6 +478,8 @@ write_json_file(
     genes_excluded_low_count = sum(!expressed),
     qc_min_total_count = qc_min_total_count,
     mitochondrial_genes = sum(mitochondrial),
+    # false otherwise means the fraction is NA throughout: not measured, not clean
+    mitochondrial_measured = mitochondrial_measured,
     median_library_size = stats::median(library_sizes),
     median_detected_genes = stats::median(library_metrics$detected_genes),
     pca_variance_pc1 = variance[[1]],
