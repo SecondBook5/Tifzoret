@@ -1,5 +1,98 @@
 # Changelog
 
+## Unreleased
+
+### Results that move
+
+These change numbers or figures produced by earlier versions. A study whose
+results came from 0.1.1 should be re-run before any of them is quoted.
+
+- **Deconvolution fills.** A signature with more than eight cell types wrapped
+  round the Okabe-Ito palette with a plain modulo, so the ninth, tenth and
+  eleventh cell types were drawn in exactly the colours of the first three, in
+  both the stack and the legend. Each further cycle now darkens and desaturates
+  the base hues a step; the first eight keep their exact Okabe-Ito colours.
+- **Mediation with more than one outcome pathway.**
+  `analysis.settings.mediation.outcome_pathways` averages every listed pathway
+  into one composite outcome and fits one model, but the results table recycled
+  that model's scalars against the pathway vector, so a six-pathway config
+  produced six rows with identical ACME, ADE, total effect and p values. It now
+  carries one row with the pathways joined, and a run listing more than one
+  records a warning that they were averaged and that opposing directions cancel.
+- **Mitochondrial fraction.** Zero meant either genuinely clean RNA or that the
+  mitochondrial genome was never counted, which happens with a reference built
+  without the MT contig. The counts cannot tell these apart, so the fraction is
+  now NA when nothing was counted and travels through the table, figure and
+  summary as not measured; the QC figure drops a metric that is NA throughout
+  rather than drawing a facet of zeros, and the summary records
+  `mitochondrial_measured`.
+- **WGCNA module membership.** kME was the maximum absolute signed correlation
+  across every module, so a gene's reported membership could come from a module
+  it was not assigned to. It now indexes the gene's own module, which is what
+  the hub ranking and membership table are meant to report. Module-trait p
+  values were computed against the full sample count even where eigengenes or
+  the trait were missing; they are now NA unless more than two paired finite
+  values back them, the table records that n, a BH-adjusted column accompanies
+  the raw values, and the eigengenes are exported so the correlation can be
+  recomputed from published outputs.
+- **Identifier columns.** The count and annotation readers let readr guess
+  column types, so a `gene_id` whose leading values looked numeric was parsed as
+  a number, silently changing the identifiers everything joins on. `gene_id` and
+  `gene_symbol` are now declared as character.
+
+### Added
+
+- **`tifzoret genetics`**, a second workflow behind the same executable, with
+  its own config schema, sample-sheet reader, preflight and Snakefile, for
+  genetic background, contrast safety and allele-specific evidence from aligned
+  data. Install with the `genetics` extra; `main` reports that extra rather than
+  raising an import error when its runtime is absent.
+- **A browser study workspace** over a finished run: study setup, result
+  exploration, pathway and expression figure export, background job tracking and
+  BAM genetics audits. It re-renders panels through the same scripts the pathway
+  stage uses, so an exported figure matches the batch one without refitting.
+  Optional, behind the `ui` extra; the engine runs without it.
+- **Audit profiles.** A study names its own repository, evidence paths, factor
+  mapping and config variables in a profile read from `TIFZORET_AUDIT_PROFILES`
+  or `~/.config/tifzoret/audit-profiles`. The engine ships none. Every
+  configured profile becomes a preset in the factorial form carrying its own
+  organism, pathway collections and genome build, so a preset no longer assumes
+  mouse.
+- `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`, issue forms that require the log
+  and `project.yaml`, and a pull request template listing the contract commands.
+
+### Changed
+
+- **The contrast-safety audit module is now `contrast_audit.py`.** It was named
+  after one study's gene, and it had hardcoded that study's absolute repository
+  path, evidence and sample-sheet paths and factor vocabularies;
+  `genetics_jobs.py` defaulted to the same directory and `web/setup.py` carried a
+  second absolute path and a preset keyed on that study's name. None of it
+  existed on another installation. A study now records the profile it was
+  attached with, and the recompute job and evidence routes read that profile. An
+  import of the old module name must become `tifzoret.contrast_audit`.
+- The project-agnostic scan covers `.github/` as well as `src/`, `docs/`,
+  `tests/` and the root metadata.
+- The packaging test asserts sixteen classes of shipped asset, installs the
+  wheel and resolves its resources, and builds from a pristine export of the
+  tracked tree so a stale `build/` cannot make it pass.
+- GSEA curve and pathway heatmap styling moved out of `pathways.R`; publication
+  panels merge through `merge_transformed_page`.
+
+### Fixed
+
+- `rule study_factorial` declares `interaction_profile.png` in every case, but a
+  project without `analysis.settings.factorial.factors` built the placeholder and
+  never saved it, so the job failed on a missing output. The placeholder is now
+  written on that path. Its subtitles no longer assert that parallel lines mean
+  no interaction, since the interaction test is the estimand's job.
+- The publication heatmap z-score legend rendered as `a^'2.0`: a U+2212 minus
+  read as Latin-1 and re-encoded. Now an ASCII hyphen-minus, which survives any
+  device and locale.
+- Mojibake in the factorial stage's header and figure subtitles.
+- Scaffold copying skips `.snakemake`, which otherwise followed a template tree
+  into a new project.
+
 ## 0.1.1
 
 - Continuous integration: ruff is pinned (`ruff==0.8.6`) and its rule set stated in `pyproject.toml`, so a newer ruff cannot fail the build unannounced; the RSEM tests that run `tximport` through `Rscript` skip when R is absent; the container build gives the unprivileged user the working directory that `micromamba` writes to; the container smoke test runs in a non-login shell so the activated environment stays on `PATH`; the weekly live-provider job points at the test file's current path.
