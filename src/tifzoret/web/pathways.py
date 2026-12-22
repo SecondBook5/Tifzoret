@@ -15,7 +15,7 @@ from flask import Blueprint, abort, jsonify, render_template, request, send_file
 from PIL import Image
 from werkzeug.utils import secure_filename
 
-from tifzoret.pten_audit import saved_audit_file
+from tifzoret.contrast_audit import saved_audit_file
 from tifzoret.figures.pathway_activity import heatmap_variant, selected_heatmap
 from .audits import audit_record
 from .genes import comparison_groups

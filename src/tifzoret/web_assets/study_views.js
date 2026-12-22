@@ -39,7 +39,7 @@
        $("#completedBamAudit").attr("href","/genetics/"+d.bam_run).prop("hidden",false);
        return;
      }
-     $("#bamStudyAudits").attr("href","/genetics?source=pten&study="+document.body.dataset.study);
+     $("#bamStudyAudits").attr("href","/genetics?source="+encodeURIComponent(d.profile||"")+"&study="+document.body.dataset.study);
      $("#savedAudit").prop("hidden",false).trigger("audit-ready");
      $("#auditSource").text("Contrast verdict source: "+d.source.split(/[\\/]/).pop()+" · SHA-256 "+d.sha256);options($("#auditFigures"),d.figures);
      $("#auditFigures").on("change",function(){$("#openAudit").attr("href",base+"/audit-figure?"+new URLSearchParams({figure:this.value}));}).trigger("change");

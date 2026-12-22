@@ -28,10 +28,11 @@
    if(columns.length<2){$("#error").prop("hidden",false).text("The sample sheet needs two factors with two levels each.");return;}
    options(f("a"),columns);options(f("b"),columns);f("a").val(columns.includes("tumor")?"tumor":columns[0]);f("b").val(columns.includes("genotype")?"genotype":columns[1]);
    levels("a");levels("b");
-   const preset=f("source").val()==="pten";
+   const chosen=f("source").find(":selected");const preset=!!chosen.data("preset");
    form.find("[data-analysis-choices]").prop("hidden",preset).find(":input").prop("disabled",preset);
    $("#presetResources").prop("hidden",!preset);
-   if(!f("delivery").length)f("title").val(preset?"PTEN × B16F10 · tumor response by genotype":"");
+   $("#presetResources").text(preset?chosen.data("resources")||chosen.text():"");
+   if(!f("delivery").length)f("title").val(preset?chosen.data("title")||chosen.text():"");
    $("#crossDesign").prop("hidden",false);
  }));
  form.on("submit",e=>{e.preventDefault();const button=$("#crossDesign button").prop("disabled",true);send("/factorial/run").done(d=>location.assign(d.url)).always(()=>button.prop("disabled",false));});

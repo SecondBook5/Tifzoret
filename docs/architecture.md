@@ -89,6 +89,30 @@ The expression and genetics workflows share the Tifzoret executable. Each owns i
 | Where a setting comes from | [Config loader](../src/tifzoret/genetics/config.py), [packaged defaults](../src/tifzoret/genetics/_bundled/config/config.yaml), and [schema](../src/tifzoret/genetics/_bundled/config/schemas/config.schema.yaml). The study YAML overlays the defaults, and command-line overrides take precedence. |
 | Why a module is available or blocked | [Sample-sheet reader](../src/tifzoret/genetics/samples.py) and [preflight](../src/tifzoret/genetics/preflight.py). Check the actual specimen design, available inputs, and module-specific requirements here. |
 | Which jobs execute | [Genetics Snakefile](../src/tifzoret/genetics/_bundled/workflow/Snakefile) and [common rules](../src/tifzoret/genetics/_bundled/workflow/rules/common.smk). Follow the target to its numbered rule file, then to the script or shell command named by that rule. The files under **_bundled** ship in the wheel and are the workflow sources used at runtime. |
-| Why a PTEN pathway carries a warning | [PTEN audit adapter](../src/tifzoret/pten_audit.py). It checks sample identities and factor assignments, maps each expression contrast to a genetics verdict, and records the evidence source and checksum. The [study workspace](study-workspace.md) reads that record for display and export. |
+| Why a pathway carries a contrast-safety warning | [Audit adapter](../src/tifzoret/contrast_audit.py). An audit profile names the study's genetics repository, evidence paths, and how its expression factors map onto the genetics cohort's factor names and levels. The adapter checks sample identities and factor assignments against that profile, maps each expression contrast to a genetics verdict, and records the evidence source and checksum. The [study workspace](study-workspace.md) reads that record for display and export. |
 
-A genetics run writes its evidence under the configured results directory and analysis name. For a background-confounding question, trace the ancestry rules through to **ancestry/contrast_safety.tsv**. The PTEN adapter consumes that table in a separate step. Other cohorts can run the general genetics workflow; attaching their verdicts to named UI contrasts currently requires a cohort mapping.
+## The audit profile
+
+An audit profile is installation configuration. The engine discovers profiles from
+`TIFZORET_AUDIT_PROFILES` (a path-separated list of files or directories) or from
+`~/.config/tifzoret/audit-profiles`, and ships none of its own. Each profile the engine
+finds becomes one preset in the factorial setup form.
+
+| Key | Meaning |
+|---|---|
+| `label`, `title`, `resources_note` | What the preset is called in the form, the study title it fills in, and the one-line resource summary shown beside it. |
+| `repo` | The study's genetics repository. `~` is expanded, and every relative path below resolves against it. |
+| `work` | The live genetics working directory. `TIFZORET_GENETICS_WORK` overrides it. |
+| `genetics_config`, `genetics_samples`, `genetics_sample_column` | The study's genetics config, its cohort sample sheet, and the sheet's sample-ID column. |
+| `ancestry_subpath`, `safety_table`, `snapshot` | Where contrast-safety evidence is written, its file name, and the committed snapshot used when no live run exists. |
+| `factors` | One entry per expression factor: its `genetics` counterpart and a `values` map from expression level to genetics level. Quote `"yes"` and `"no"`, which YAML would otherwise read as booleans. |
+| `interaction` | The genetics cohort's own name for the interaction contrast. |
+| `organism`, `pathways`, `build` | What the preset assumes, in place of the form's organism and pathway choices. |
+| `gene_sets`, `inputs`, `primary_results`, `figure_styles`, `gene_evidence` | Optional: a GMT to stage, a saved input directory for the preset, and which figure and gene-evidence files to record. |
+| `env` | Variables the study's genetics config expands. Values may use `{repo}` and `{work}`; a variable already set in the environment wins. |
+
+A profile is validated when it is read: `label`, `repo`, `genetics_samples`,
+`ancestry_subpath`, `factors` and `interaction` are required, and a missing key is
+reported with the profile's path.
+
+A genetics run writes its evidence under the configured results directory and analysis name. For a background-confounding question, trace the ancestry rules through to **ancestry/contrast_safety.tsv**. The audit adapter consumes that table in a separate step, through the audit profile that maps the cohort's contrasts onto the study's own factors. Any cohort can be attached by supplying such a profile; the engine ships none.

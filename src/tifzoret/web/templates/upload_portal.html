@@ -42,7 +42,7 @@
 </section>
 <section class="entry-card"><label for="studyName">{{ 'Delivery name' if target else 'Study name' }}</label>
 <p class="field-help" id="name-help">{{ 'Use a name that identifies this batch of files.' if target else 'Use the experiment name your lab will recognize when it returns.' }}</p>
-<input id="studyName" required maxlength="160" aria-describedby="name-help" placeholder="{{ 'e.g. Core count matrix' if target else 'e.g. PTEN lymph node response' }}">
+<input id="studyName" required maxlength="160" aria-describedby="name-help" placeholder="{{ 'e.g. Core count matrix' if target else 'e.g. Tumour response by genotype' }}">
 <button id="submitUpload" class="entry-primary" type="submit" disabled>{{ 'Upload files' if target else 'Create study and upload' }}</button>
 <p class="field-help">Files are copied to this Tifzoret workspace. You can review them before starting an analysis.</p></section>
 </div>

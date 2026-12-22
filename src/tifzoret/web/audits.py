@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Blueprint, abort, jsonify, request, send_file
 
-from tifzoret.pten_audit import saved_audit_file
+from tifzoret.contrast_audit import saved_audit_file
 
 from .store import contrast_row, imported, project, study_root
 
@@ -82,12 +82,14 @@ def genetics_jobs(key):
 @bp.get("/study/<key>/genetics/jobs/<job_id>/<name>")
 def genetics_artifact(key, job_id, name):
     import re
-    from tifzoret.genetics_jobs import FILES
+    from tifzoret.contrast_audit import ancestry_dir
+    from tifzoret.genetics_jobs import FILES, profile_for
 
     if not re.fullmatch("[0-9a-f]{32}", job_id) or name not in FILES:
         abort(404)
-    root = genetics_study(key) / "genetics-jobs" / job_id
-    path = (root / "results/pten_lymphatic/ancestry" if name.endswith(".tsv") else root) / name
+    study = genetics_study(key)
+    root = study / "genetics-jobs" / job_id
+    path = (ancestry_dir(profile_for(study), root) if name.endswith(".tsv") else root) / name
     if not path.is_file():
         abort(404)
     return send_file(path, as_attachment=name.endswith(".tsv"))

@@ -1,4 +1,8 @@
-"""Execute PTEN contrast-safety audits in isolated, persistent job directories."""
+"""Execute contrast-safety audits in isolated, persistent job directories.
+
+The study being audited records which audit profile it was attached with, so a
+job reads that profile rather than naming any study itself.
+"""
 
 import fcntl
 import hashlib
@@ -13,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from tifzoret.pten_audit import saved_audit_file
+from tifzoret.contrast_audit import ancestry_dir, load_profile, saved_audit_file, work_root
 
 EVIDENCE = (
     "divergence_windows.tsv.gz",
@@ -34,18 +38,29 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def paths():
-    repo = Path(os.environ.get("TIFZORET_PTEN_REPO", Path.home() / "projects/pten-lymphatic-tumor"))
-    work = Path(os.environ.get("TIFZORET_GENETICS_WORK") or os.environ.get("HACHLAFA_WORK", "/mnt/e/hachlafa_work"))
-    env = dict(
-        os.environ,
-        RNA_SEQ_ROOT=os.environ.get("RNA_SEQ_ROOT", "/mnt/e/rnaseq_projects"),
-        HACHLAFA_WORK=str(work),
-        PTEN_RESULTS=os.environ.get("PTEN_RESULTS", str(repo / "results/lec_pten_tumor/primary")),
-        NO_COLOR="1",
-        COLUMNS="150",
-    )
-    return repo / "pten/hachlafa.yaml", work / "results/pten_lymphatic/ancestry", env
+def profile_for(study):
+    """The audit profile this study was attached with, named in its audit record."""
+    record = saved_audit_file(study)
+    if not record.exists():
+        raise ValueError("This study carries no genetics audit, so it cannot be recomputed.")
+    name = json.loads(record.read_text()).get("profile")
+    if not name:
+        raise ValueError("This study's audit predates profile recording; re-attach it to recompute.")
+    return load_profile(name)
+
+
+def paths(profile):
+    """Config path, ancestry directory, and the environment its config expands.
+
+    A profile's env values may use {repo} and {work}; a variable already set in
+    the environment wins, so an installation can redirect any of them.
+    """
+    work = work_root(profile)
+    env = dict(os.environ)
+    for name, value in profile.get("env", {}).items():
+        env.setdefault(name, str(value).format(repo=profile["repo"], work=work))
+    env.update(NO_COLOR="1", COLUMNS="150")
+    return profile["repo"] / profile["genetics_config"], ancestry_dir(profile, work), env
 
 
 def cli(config, env, command, *args, cwd=None, log=None):
@@ -61,26 +76,27 @@ def cli(config, env, command, *args, cwd=None, log=None):
     )
 
 
-def check(study):
-    config, evidence, env = paths()
+def check(study, profile):
+    config, evidence, env = paths(profile)
     validation = cli(config, env, "validate")
     preflight = cli(config, env, "preflight")
     samples = pd.read_csv(study / "samples.tsv", sep="\t", dtype=str)
-    sheet = pd.read_csv(config.with_name("hachlafa.samples.tsv"), sep="\t", comment="#", dtype=str)
+    sheet = pd.read_csv(profile["repo"] / profile["genetics_samples"], sep="\t", comment="#", dtype=str)
     mapped = samples.set_index("sample_id").sort_index()
-    genetics = sheet.set_index("sample").sort_index()
-    if (
-        not mapped.index.equals(genetics.index)
-        or not mapped.genotype.map({"PTEN": "dLEC", "WT": "flox"}).equals(genetics.genotype)
-        or not mapped.tumor.map({"yes": "tdln", "no": "baseline"}).equals(genetics.tumor_challenge)
-    ):
+    genetics = sheet.set_index(profile.get("genetics_sample_column", "sample")).sort_index()
+    factors = profile["factors"]
+    agreed = mapped.index.equals(genetics.index) and all(
+        mapped[column].map(factor["values"]).equals(genetics[factor["genetics"]])
+        for column, factor in factors.items()
+    )
+    if not agreed:
         raise ValueError("The expression samples or design cells differ from the genetics cohort.")
     for name in EVIDENCE:
         if not (evidence / name).is_file():
             raise ValueError(f"Missing upstream ancestry evidence: {name}")
     return {
         "samples": len(mapped),
-        "cells": genetics.groupby(["genotype", "tumor_challenge"]).size().to_string(),
+        "cells": genetics.groupby([f["genetics"] for f in factors.values()]).size().to_string(),
         "config": str(config),
         "evidence": str(evidence),
         "files": list(EVIDENCE),
@@ -136,9 +152,10 @@ def run(job):
     study = job.parent.parent
     state = json.loads((job / "state.json").read_text())
     try:
-        checked = check(study)
-        config, source, env = paths()
-        target = job / "results/pten_lymphatic/ancestry"
+        profile = profile_for(study)
+        checked = check(study, profile)
+        config, source, env = paths(profile)
+        target = ancestry_dir(profile, job)
         target.mkdir(parents=True)
         hashes = {}
         for name in EVIDENCE:

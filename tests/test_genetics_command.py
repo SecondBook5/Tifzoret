@@ -21,7 +21,7 @@ def test_genetics_scaffold_and_help(tmp_path, capsys):
 
 def test_audit_evidence_from_existing_studies_still_resolves(tmp_path):
     pytest.importorskip("pandas")
-    from tifzoret.pten_audit import saved_audit_file
+    from tifzoret.contrast_audit import saved_audit_file
 
     for kind, suffix in [(None, ".json"), ("block_genes", "_block_genes.tsv")]:
         legacy = tmp_path / ("hachlafa" + suffix)
