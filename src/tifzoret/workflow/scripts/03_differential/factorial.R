@@ -1,18 +1,18 @@
 #!/usr/bin/env Rscript
-# â”Œâ”€ TIFZORET STAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# â”‚ STAGE:     03_differential / factorial.R
-# â”‚ WHAT:      Factorial interaction exploratory figures (2Ã—2 designs)
-# â”‚ WHY:       Makes interaction (difference-of-differences) legible: genes whose
-# â”‚            response to one factor depends on the level of the other
-# â”‚ HOW:       Three views: LFC_x vs LFC_y scatter, group-mean profiles, per-sample expression
-# â”‚ INPUTS:    qc/tables/vst_expression.tsv, samples.tsv, the two arm estimands' and the
-# â”‚            interaction estimand's de_results.tsv, families/<id>/tables/{contrast_matrix,
-# â”‚            coefficient_covariance}.tsv, config
-# â”‚ PRODUCES:  factorial/figures/{effect_vs_effect, interaction_profile, group_expression}.png,
-# â”‚            factorial/tables/{*_displayed, interaction_synthesis}.tsv
-# â”‚ CALLED BY: rule study_factorial (workflow/rules/core.smk)
-# â”‚ ENV:       workflow/envs/r.yaml
-# â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ┌─ TIFZORET STAGE ────────────────────────────────────────────────
+# │ STAGE:     03_differential / factorial.R
+# │ WHAT:      Factorial interaction exploratory figures (2×2 designs)
+# │ WHY:       Makes interaction (difference-of-differences) legible: genes whose
+# │            response to one factor depends on the level of the other
+# │ HOW:       Three views: LFC_x vs LFC_y scatter, group-mean profiles, per-sample expression
+# │ INPUTS:    qc/tables/vst_expression.tsv, samples.tsv, the two arm estimands' and the
+# │            interaction estimand's de_results.tsv, families/<id>/tables/{contrast_matrix,
+# │            coefficient_covariance}.tsv, config
+# │ PRODUCES:  factorial/figures/{effect_vs_effect, interaction_profile, group_expression}.png,
+# │            factorial/tables/{*_displayed, interaction_synthesis}.tsv
+# │ CALLED BY: rule study_factorial (workflow/rules/core.smk)
+# │ ENV:       workflow/envs/r.yaml
+# └─────────────────────────────────────────────────────────────────
 
 # factorial: three project-agnostic views that make a crossed factorial design's
 # INTERACTION legible, rather than reading it off a single pairwise contrast.
@@ -141,7 +141,7 @@ de_interaction <- read_estimand(args[["de-interaction"]], interaction_id)
 # coefficient_covariance.tsv (long-form S per gene). Recomputing it here from
 # published files rather than reading a stored scalar is deliberate: it means the
 # synthesis table can be re-derived, and therefore audited, from the engine's own
-# outputs (spec Â§11 test 3).
+# outputs (spec §11 test 3).
 #
 # family_fit.R exports S only for the top `covariance_genes` by base mean
 # (default 2000), so cov_arm_a_arm_b is NA outside that set. That is a
@@ -421,7 +421,7 @@ if (nrow(merged)) {
   subtitle <- str_wrap(sprintf(
     "Each gene's log2 fold-change in the two arm estimands. Genes on the dashed y = x line respond identically in both arms; distance from it is the interaction (top %d by |statistic| labelled)%s.",
     length(selected),
-    if (n_off) sprintf("; %d gene%s beyond Â±%.1f clamped to the border (â–²)",
+    if (n_off) sprintf("; %d gene%s beyond ±%.1f clamped to the border (▲)",
                        n_off, ifelse(n_off == 1L, "", "s"), axis_limit) else ""
   ), 94)
 
@@ -504,7 +504,7 @@ if (!has_factors) {
     labs(
       title = sprintf("Interaction profile: %s response by %s", cond_display(factors[2]), cond_display(factors[1])),
       subtitle = str_wrap(sprintf(
-        "Group-mean VST expression (Â±SEM) of the selected genes, one line per %s across %s. Lines summarize observed expression.",
+        "Group-mean VST expression (±SEM) of the selected genes, one line per %s across %s. Lines summarize observed expression.",
         cond_display(factors[1]), cond_display(factors[2])), 92),
       x = cond_display(factors[2]), y = "VST expression"
     ) +
