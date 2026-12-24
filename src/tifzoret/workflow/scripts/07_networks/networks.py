@@ -41,7 +41,50 @@ from tifzoret.workflow.common import write_tsv  # noqa: E402
 
 
 API = "https://string-db.org/api/tsv"
+VERSION_API = "https://string-db.org/api/json/version"
 STRING_NETWORK_BATCH_SIZE = 900
+RELEASE_CACHE = "string_release.json"
+
+# Resolved once per process: every query in one run then reads one STRING release
+# rather than whichever is current when each request happens to be made.
+_RELEASE: dict[str, str] | None = None
+
+
+def resolve_release(cache_dir: Path, offline: bool, refresh: bool) -> dict[str, str]:
+    """Return the STRING release to query and the address that serves only it.
+
+    STRING sends no version header on its data endpoints, so a release can be had
+    only by asking for one. Without this the receipts recorded the placeholder
+    string their header lookup fell back to, which reads as though a release had
+    been reported: two runs months apart were indistinguishable in the record
+    while their enrichment results differed, because STRING had moved underneath
+    them. Querying the returned stable address also pins the run, so re-running it
+    reproduces the same enrichment instead of today's.
+    """
+    global _RELEASE
+    if _RELEASE is not None:
+        return _RELEASE
+    path = cache_dir / RELEASE_CACHE
+    if path.is_file() and not refresh:
+        _RELEASE = json.loads(path.read_text(encoding="utf-8"))
+        return _RELEASE
+    if offline:
+        raise RuntimeError(
+            f"offline mode: no STRING release recorded at {path}; "
+            "warm the cache with one online run before running offline"
+        )
+    request = urllib.request.Request(VERSION_API, headers={"User-Agent": "Tifzoret/0.1"})
+    with urllib.request.urlopen(request, timeout=180) as response:
+        reported = json.loads(response.read().decode("utf-8"))
+    entry = reported[0] if isinstance(reported, list) else reported
+    version = str(entry["string_version"])
+    address = str(entry["stable_address"]).rstrip("/")
+    if not version or not address:
+        raise RuntimeError(f"STRING reported no usable release: {entry!r}")
+    _RELEASE = {"string_version": version, "stable_address": address}
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(_RELEASE, indent=2) + "\n", encoding="utf-8")
+    return _RELEASE
 
 
 def read_tsv(path: Path) -> list[dict[str, str]]:
@@ -65,8 +108,12 @@ def cached_post(
     """Return the STRING ``endpoint`` response for ``parameters``, caching the TSV
     body and a JSON provenance receipt on disk keyed by a hash of the request;
     serve the cache unless ``refresh`` and raise in ``offline`` mode if it is absent."""
+    release = resolve_release(cache_dir, offline, refresh)
     encoded = urllib.parse.urlencode(parameters).encode()
-    key = hashlib.sha256(endpoint.encode() + b"\0" + encoded).hexdigest()
+    # The release is part of the key: the same question asked of two STRING
+    # releases has two answers, and a cache that cannot tell them apart serves
+    # whichever it happens to hold while the receipt names the other.
+    key = hashlib.sha256(release["string_version"].encode() + b"\0" + endpoint.encode() + b"\0" + encoded).hexdigest()
     response_path = cache_dir / f"string_{endpoint}_{key}.tsv"
     receipt_path = cache_dir / f"string_{endpoint}_{key}.json"
     if response_path.is_file() and receipt_path.is_file() and not refresh:
@@ -74,7 +121,10 @@ def cached_post(
     if offline:
         raise RuntimeError(f"offline mode: missing STRING cache entry {key}")
     request = urllib.request.Request(
-        f"{API}/{endpoint}", data=encoded, headers={"User-Agent": "Tifzoret/0.1"}, method="POST"
+        f"{release['stable_address']}/api/tsv/{endpoint}",
+        data=encoded,
+        headers={"User-Agent": "Tifzoret/0.1"},
+        method="POST",
     )
     # Bounded retry for transient network failures (3 attempts with exponential backoff)
     max_attempts = 3
@@ -82,7 +132,6 @@ def cached_post(
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 payload = response.read()
-                release = response.headers.get("X-STRING-Version") or response.headers.get("Last-Modified")
             break
         except (urllib.error.URLError, OSError) as e:
             if attempt == max_attempts:
@@ -97,7 +146,8 @@ def cached_post(
         "schema_version": 1,
         "provider": "STRING",
         "endpoint": endpoint,
-        "database_release": release or "reported by live API response",
+        "database_release": release["string_version"],
+        "database_address": release["stable_address"],
         "retrieval_time_utc": datetime.now(timezone.utc).isoformat(),
         "request_parameters": {key: value for key, value in parameters.items() if key != "identifiers"},
         "requested_identifier_count": len(str(parameters.get("identifiers", "")).split("\r")),
