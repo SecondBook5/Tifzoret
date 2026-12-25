@@ -32,19 +32,51 @@ Tifzoret serves two audiences from the same engine:
 
 ## What it runs
 
-- canonical counting, GTF-first annotation, and length-normalized TPM/FPKM abundance;
-- full sample QC, DESeq2 with selectable shrinkage (apeglm/ashr/normal/none), pairwise, coefficient, and likelihood-ratio omnibus contrasts, optional edgeR confirmation, and optional limma batch-corrected PCA/distance views — all as explicit numerator-minus-denominator effects;
-- cached MSigDB, GO (BP by default, optional CC/MF), KEGG, Reactome, STRING, and DoRothEA provider stages;
-- fgsea, bidirectional ORA across GO/KEGG/Reactome domains, GSVA/ssGSEA, multi-track GSEA curves, optional SPIA pathway-topology impact, and optional Jaccard enrichment-map term clustering;
-- relative cell-state signature scoring, optional signature-matrix or packaged-preset NNLS cell-fraction deconvolution, regulator activity, STRING networks, and GRNs;
-- configurable hypothesis evidence and publication panels;
-- vector PDF/raster PNG figure assembly and a navigable HTML report;
-- optional SVA, WGCNA, Ollivier-Ricci co-expression curvature, cross-contrast consensus, per-covariate variancePartition decomposition, mediation/power, multilayer integration, and collection meta-analysis;
-- complete checksummed provenance and numerical run verification.
+`tifzoret run` executes ten phases in order. The [stage index](docs/engine-map.md)
+lists every script behind them.
+
+| Phase | What it produces |
+| --- | --- |
+| 01 Inputs | Canonical counting, GTF-first annotation, length-normalized TPM and FPKM, and a frozen gene-symbol map. Caches MSigDB, GO, KEGG, Reactome, STRING and DoRothEA gene sets, recording the release each was read from. |
+| 02 QC | Study-wide quality control and exploratory ordination, optionally with surrogate variables, batch-corrected views and per-covariate variance decomposition. |
+| 03 Differential expression | DESeq2 with selectable shrinkage (apeglm, ashr, normal, none) across pairwise, coefficient, factorial-interaction and likelihood-ratio omnibus contrasts, every effect an explicit numerator minus denominator, optionally confirmed with edgeR. |
+| 04 Enrichment | fgsea, bidirectional over-representation across GO, KEGG and Reactome, GSVA and ssGSEA, and multi-track GSEA curves, optionally with pathway-topology impact and term-similarity clustering. |
+| 05 Composition | Relative cell-state signature scores, optionally with signature-matrix or packaged-preset NNLS cell fractions. |
+| 06 Regulators | Transcription-factor activity and gene regulatory networks, with radial figures. |
+| 07 Networks | STRING protein-protein interaction networks, functional enrichment and community structure, optionally with co-expression modules, their Ollivier-Ricci curvature and multi-layer triangulation. |
+| 08 Causal | Causal mediation analysis and the sample size it would need. |
+| 09 Synthesis | Hypothesis evaluation against the configured evidence, optionally with cross-contrast direction consensus. |
+| 10 Figures | Publication panels, multi-panel assembly to vector PDF and raster PNG, a navigable offline HTML report, and a checksummed release manifest with numerical run verification. |
+
+### What a profile includes
+
+`analysis.profile` decides which of those phases run. A module in a profile runs
+without being asked for; everything else is off until it is named in
+`analysis.modules`.
+
+| Profile | Modules |
+| --- | --- |
+| `standard` | qc, de, pathways, ontology, report |
+| `publication` | the above, plus composition, regulators, networks, hypotheses, publication |
+| `full` | the above, plus sva, wgcna, mediation, multilayer |
+
+Nine modules belong to no profile and run only when toggled on explicitly:
+`batch` and `variance_partition` (phase 02), `de_confirm` and `factorial`
+(phase 03), `spia` and `enrichment_map` (phase 04), `deconvolution` (phase 05),
+`curvature` (phase 07), and `consensus` (phase 09). So a `full` run is not every
+analysis this engine can do, and a result absent from one is distinguishable
+from one that was never asked for: `manifest.json` records the modules that ran.
+
+Two capabilities are separate commands rather than phases, because they answer
+questions about more than one run or start from different data. `tifzoret
+collection` meta-analyses several studies together. `tifzoret genetics` uses
+aligned sequencing data to evaluate genetic background, contrast safety and
+allele-specific evidence; it is also reachable from the
+[study workspace](docs/study-workspace.md#start-a-genetics-audit-from-core-bams)
+as a background audit from core BAMs, and documented in the
+[genetics command reference](docs/cli.md#cohort-genetics).
 
 Cell-state results are relative signature/composition scores, not estimated cell fractions. Regulatory, co-expression, and STRING association edges remain explicitly distinguished.
-
-Open **BAM genetics audits** in the [study workspace](docs/study-workspace.md#start-a-genetics-audit-from-core-bams) to run a background audit from core BAMs. Cohort genetics is also available through `tifzoret genetics`. It uses aligned sequencing data to evaluate genetic background, contrast safety, and allele-specific evidence. See the [genetics command reference](docs/cli.md#cohort-genetics).
 
 ## How it works
 
@@ -124,13 +156,10 @@ The three publication companion files carry the hypothesis claims, the gene/path
 
 Positive effects always mean `numerator - denominator`. No rule infers direction from group names or sample order.
 
-Profiles:
-
-- `standard`: inputs, QC, DE, pathways, ontology, report, and manifest;
-- `publication`: standard plus composition, regulators, networks, hypotheses, publication panels, and assembly;
-- `full`: publication plus SVA, WGCNA, mediation/power, and multilayer integration.
-
-Individual modules can be overridden under `analysis.modules`. Small-sample advanced analyses continue when enabled, but warnings are written into summaries, reports, and the release manifest.
+`analysis.profile` and `analysis.modules` decide which phases run; see
+[what a profile includes](#what-a-profile-includes). Small-sample advanced
+analyses continue when enabled, and the warning goes into the summaries, the
+report and the release manifest rather than only the log.
 
 ## Repository layout
 

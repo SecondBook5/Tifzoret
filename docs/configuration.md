@@ -95,7 +95,9 @@ abundance.
 are automatically desugared into estimand families at config-load time. For new
 studies or complex designs (factorials, interactions), use `analysis.families`
 directly (see below). `profile` selects `standard`, `publication`, or `full`;
-`analysis.modules` can override each resolved module.
+`analysis.modules` can override each resolved module. For which modules each
+profile resolves to, and the nine that belong to no profile, see
+[what a profile includes](../README.md#what-a-profile-includes).
 
 ### Estimand Families (`analysis.families`)
 
