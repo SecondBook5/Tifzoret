@@ -133,7 +133,17 @@ tifzoret figures build my-study/project.yaml --cores 4
 tifzoret figures gallery my-study/project.yaml
 ```
 
-Input scaffolds are available for `counts`, `rsem`, `bam`, `nfcore-rnaseq`, and `archive`.
+`tifzoret init --input` offers seven scaffolds. Five name an input kind: `counts`,
+`rsem`, `bam`, `nfcore-rnaseq` and `archive`. Two start from a design instead and
+come with the files that design needs: `publication` carries hypotheses, panels, a
+figure recipe, cell-state signatures and regulon edges, and `factorial` carries a
+two-factor samples table and contrasts.
+
+The `counts`, `rsem`, `publication` and `factorial` scaffolds validate as
+created, because they ship small example data. The `bam`, `nfcore-rnaseq` and
+`archive` scaffolds cannot: they describe data only you have, so `validate`
+stops and names the environment variable to point at it, `BULK_RNA_GTF` or
+`BULK_RNA_ARCHIVE`.
 See [the RSEM boundary](docs/rsem-boundary.md) for preserved effective lengths,
 import filters, runtime requirements, and optional-module restrictions.
 The [CLI reference](docs/cli.md) documents every command and flag.
@@ -195,21 +205,23 @@ contract; see [architecture](docs/architecture.md).
 
 ## Commands
 
-```text
-tifzoret init
-tifzoret validate
-tifzoret dry-run
-tifzoret prepare
-tifzoret run
-tifzoret report
-tifzoret assemble
-tifzoret figures init|catalog|build|gallery
-tifzoret verify
-tifzoret migrate-config
-tifzoret collection validate|run
-```
+Twelve commands, in roughly the order a study uses them. Flag-level detail is in
+the [CLI reference](docs/cli.md).
 
-`prepare` stops at the canonical inputs. `verify` compares candidate TSV artifacts with an external reference using declared tolerances. `assemble` reads `figure_recipe.yaml` and creates a vector multi-panel PDF, review PNG, and placement metadata. Full flag-level detail is in the [CLI reference](docs/cli.md).
+| Command | What it does |
+| --- | --- |
+| `init` | Create a project scaffold, from an input kind or a ready-made design |
+| `validate` | Validate a project and all tabular inputs |
+| `migrate-config` | Convert a version 1 project configuration to version 2 |
+| `prepare` | Validate and materialize canonical inputs only, stopping there |
+| `dry-run` | Print the dependency graph and planned commands without executing |
+| `run` | Execute the full analysis workflow |
+| `report` | Build the navigable HTML report |
+| `figures` | `init`, `catalog`, `build` and `gallery` for hypothesis-driven publication figures |
+| `assemble` | Read `figure_recipe.yaml` and write a vector multi-panel PDF, a review PNG and placement metadata |
+| `verify` | Compare a project result with a reference run, using declared tolerances |
+| `collection` | `validate` or `run` a multi-study collection |
+| `genetics` | Cohort genetics, haplotype and contrast-safety workflow |
 
 Every command that runs the workflow takes `--cores` for one machine or
 `--profile` for a scheduler, the Snakemake compute-environment profile holding
