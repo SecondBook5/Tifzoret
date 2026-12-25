@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![Snakemake](https://img.shields.io/badge/snakemake-%E2%89%A58-039475.svg)
-![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)
+![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)
 ![Reproducibility](https://img.shields.io/badge/conda%20envs-pinned%20locks-8A2BE2.svg)
 [![CI](https://github.com/SecondBook5/Tifzoret/actions/workflows/ci.yml/badge.svg)](https://github.com/SecondBook5/Tifzoret/actions/workflows/ci.yml)
 [![Container](https://github.com/SecondBook5/Tifzoret/actions/workflows/container.yml/badge.svg)](https://github.com/SecondBook5/Tifzoret/actions/workflows/container.yml)
@@ -14,6 +14,8 @@ Tifzoret is a configuration-driven, end-to-end downstream bulk RNA-seq workflow.
 The stable v1 target is mouse. The analysis contracts are species-neutral, and the human provider implementation is already exercised at the schema boundary while parity fixtures are completed.
 
 For the graphical interface, see the [study workspace guide](docs/study-workspace.md). It covers setup, exploration, figure export, storage, and the source code behind each view.
+
+[Install and start](#install-and-start) · [Author a study](docs/authoring-a-study.md) · [CLI reference](docs/cli.md) · [Figures](docs/figures.md) · [What a run records](#what-a-run-records) · [Documentation](docs/README.md)
 
 ## Who this is for
 
@@ -81,9 +83,12 @@ re-solves the pinned env YAMLs (deterministic to the pin, not byte-exact); the
 yourself (see [`environment.yaml`](environment.yaml)). The pip-installed package
 and `--no-conda` mode are cross-platform; the conda locks and container are linux-64.
 
+To reproduce a published analysis, clone the release it names. To develop
+against the engine, clone the default branch instead.
+
 ```bash
-git clone https://github.com/SecondBook5/Tifzoret.git
-cd Tifzoret
+git clone --branch v0.2.0 --depth 1 https://github.com/SecondBook5/Tifzoret.git tifzoret-v0.2.0
+cd tifzoret-v0.2.0
 python -m pip install -e '.[workflow]'
 tifzoret init my-study --input counts
 tifzoret validate my-study/project.yaml
@@ -215,7 +220,31 @@ results/<project>/<analysis_set>/
 └── .cache/{logs,resources}/
 ```
 
-Every rendered constructor declares PDF, PNG, and displayed-data artifacts. The release manifest records normalized configuration, inputs/results checksums, contrast semantics, provider receipts, random seeds, warnings, environment/container information, and repository revision.
+Every rendered constructor declares PDF, PNG, and displayed-data artifacts.
+
+### What a run records
+
+`manifest.json` is the answer to "what produced this", written once per analysis
+set. Checking a result against it needs nothing from this repository: read the
+JSON, recompute the checksums of the paths it names, and compare.
+
+| Field | What it holds |
+| --- | --- |
+| `schema_version` | the manifest format, so a reader can tell which fields to expect |
+| `project`, `analysis_set`, `profile`, `strict` | which study ran, which set of it, under which profile, and whether strict mode was on |
+| `repository` | the engine commit the run used, and whether that checkout was edited. A commit identifies the code only when `dirty` is false |
+| `configuration` | the study configuration as the engine normalized it, which is what ran rather than what was written |
+| `inputs` | every input file, with its size and SHA-256 |
+| `results` | every result file, with its size and SHA-256 |
+| `contrasts`, `contrast_semantics` | each contrast's factor, numerator and denominator, and the arithmetic every signed effect uses |
+| `modules` | the analysis modules that ran, so an absent result is distinguishable from one that was never asked for |
+| `resource_snapshots` | each external resource a provider stage consulted, with the database release and address it was read from |
+| `species`, `reference` | the species provider and taxonomy id, and the genome build and annotation release |
+| `tools` | the resolved versions of R, Python, Snakemake, featureCounts and samtools |
+| `random_seeds` | the seeds the run used, globally and per stage |
+| `environment`, `platform` | the conda prefix or container, and the operating system and libc the run executed on |
+| `warnings` | every warning the run raised, with its source and severity, rather than only in the log |
+| `generated_utc` | when the manifest was written |
 
 ## Documentation
 
@@ -244,8 +273,13 @@ runs, and the conventions the tests enforce. Participation is governed by the
 
 If you use Tifzoret, please cite the release you used. Each release is archived at Zenodo:
 
+- all versions, always resolving to the latest: [10.5281/zenodo.23852864](https://doi.org/10.5281/zenodo.23852864)
 - v0.1.1: [10.5281/zenodo.23852865](https://doi.org/10.5281/zenodo.23852865)
-- all versions (always the latest): [10.5281/zenodo.23852864](https://doi.org/10.5281/zenodo.23852864)
+
+Zenodo mints a per-version DOI when a release is published, so v0.2.0's own DOI
+is added here once it exists. Until then the all-versions DOI above resolves to
+it. Cite the release you ran, and record the commit as well: `manifest.json`
+carries it for every run.
 
 The same information is in [`CITATION.cff`](CITATION.cff), which GitHub renders as a "Cite this repository" action.
 

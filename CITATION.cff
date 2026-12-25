@@ -8,9 +8,11 @@ authors:
     family-names: Book
     orcid: https://orcid.org/0009-0004-7058-7510
 # `version:` is kept in step with pyproject.toml; update `date-released:` if the tag is cut on another day.
-version: 0.1.1
-date-released: 2026-10-31
-doi: 10.5281/zenodo.23852865
+version: 0.2.0
+date-released: 2026-12-24
+# The concept DOI, which always resolves to the latest archived release. A
+# per-version DOI is added to `identifiers:` once Zenodo mints it.
+doi: 10.5281/zenodo.23852864
 repository-code: "https://github.com/SecondBook5/Tifzoret"
 identifiers:
   - type: doi
