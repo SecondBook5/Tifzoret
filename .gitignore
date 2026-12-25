@@ -15,3 +15,6 @@ docs/superpowers/
 
 # Agent scratch worktrees
 .claude/
+
+# Local launcher, not part of the engine
+Open Tifzoret.ps1
