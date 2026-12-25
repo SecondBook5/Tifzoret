@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.1 (2026-12-25)
+
+Documentation only. No analytical code changed.
+
+### Fixed
+
+- **"What it runs" called four profile modules optional.** SVA, WGCNA, mediation
+  and multilayer belong to the `full` profile and run without being asked for;
+  nine other modules belong to no profile and run only when named in
+  `analysis.modules`. The old wording put them in one bucket and omitted
+  `factorial` entirely. Both lists are now checked against `PROFILE_MODULES` and
+  `OPT_IN_MODULES`. A `full` run is not every analysis this engine can do, which
+  matters before an absent result is read as a negative one.
+- **Profiles were listed twice**, in "What it runs" and in the project contract,
+  already with different wording. The contract points at the one table, and
+  `docs/configuration.md` links to it rather than repeating it.
+- **The commands list named eleven of twelve and explained three.** It is a table
+  of all twelve with each one's purpose, from the CLI's own help text; the
+  missing one was `genetics`.
+- **The scaffold line claimed five input kinds.** `tifzoret init --input` offers
+  seven: five input kinds plus `publication` and `factorial`, which start from a
+  design. All seven were run; four validate as created and three stop with the
+  environment variable to set, which the README now states.
+- **The first procedure a new operator reads was nine sentences in one
+  paragraph.** Receiving a core delivery is four numbered steps, and the
+  sentence about opening a finished receipt no longer appears twice.
+
+### Changed
+
+- "What it runs" is organized around the engine's own ten phases, in the order
+  `tifzoret run` executes them, so the README and the stage index agree.
+- The README gains a navigation line, and `manifest.json`'s twenty-one fields
+  are documented and verified against a real manifest.
+
 ## 0.2.0 (2026-12-24)
 
 ### Results that move
