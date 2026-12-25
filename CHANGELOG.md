@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.2 (2026-12-25)
+
+Documentation only; no engine behaviour changed.
+
+### A stage that was never listed
+
+- `01_inputs/import_rsem.R` ran whenever a study entered as RSEM and appeared
+  nowhere in `docs/engine-map.md`. A reader auditing the engine works from that
+  index, so a stage missing from it is a stage they do not know ran. It is
+  listed, and `test_stage_index_lists_every_workflow_script` now fails with the
+  names of any stages the index omits.
+- Three places disagreed about how many stages there are, each counted by hand
+  at a different time: the index said 36, the README said 35 scripts, and 42 sit
+  in the phase directories. Neither document carries a count now, because the
+  count was the part that kept going stale.
+
+### Easier to read
+
+- "How it works" carried a third description of what each profile contains, and
+  it already disagreed with the others. It points at the one table.
+- The diagram's colour legend is a table naming each colour and the profile it
+  marks, matching the palette `render_dag.py` defines, rather than four emoji
+  squares that say nothing to a screen reader.
+- The dashed nodes are described for what they are: rules waiting on data or a
+  flag rather than on a profile, so a profile that includes them can still
+  produce nothing from them.
+
 ## 0.2.1 (2026-12-25)
 
 Documentation only. No analytical code changed.

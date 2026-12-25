@@ -6,6 +6,7 @@ these tests build a real wheel, install it, and load each asset through the same
 importlib.resources path the engine itself uses.
 """
 
+import re
 import subprocess
 import sys
 import zipfile
@@ -169,3 +170,44 @@ def test_source_tree_covers_packaged_assets():
     }
     empty = [label for label, (root, pattern) in globs.items() if not list(root.glob(pattern))]
     assert not empty, f"source tree has no files for: {', '.join(empty)}"
+
+
+def test_version_is_the_same_everywhere_it_is_written() -> None:
+    """Every place that spells the version must spell the same one.
+
+    The version appears in pyproject.toml, CITATION.cff, the README's badge and
+    the README's clone command, in four different formats. Cutting 0.2.2 updated
+    three of them: the badge writes `version-0.2.2-blue` with no `v`, so a
+    search for the tag form walked straight past it and the badge would have
+    advertised the previous release. A reader trusts the badge over the
+    changelog, because it looks generated.
+    """
+    root = Path(__file__).resolve().parents[1]
+    pyproject = re.search(
+        r'^version = "([0-9]+\.[0-9]+\.[0-9]+)"',
+        (root / "pyproject.toml").read_text(encoding="utf-8"),
+        re.M,
+    )
+    assert pyproject, "pyproject.toml declares no version"
+    expected = pyproject.group(1)
+
+    citation = re.search(
+        r"^version: '?([0-9]+\.[0-9]+\.[0-9]+)'?",
+        (root / "CITATION.cff").read_text(encoding="utf-8"),
+        re.M,
+    )
+    assert citation, "CITATION.cff declares no version"
+
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    badge = re.search(r"version-([0-9]+\.[0-9]+\.[0-9]+)-", readme)
+    assert badge, "the README carries no version badge"
+    clones = set(re.findall(r"--branch v([0-9]+\.[0-9]+\.[0-9]+)", readme))
+
+    found = {
+        "CITATION.cff": citation.group(1),
+        "README badge": badge.group(1),
+    }
+    for i, tag in enumerate(sorted(clones)):
+        found[f"README clone command {i + 1}"] = tag
+    wrong = {place: got for place, got in found.items() if got != expected}
+    assert not wrong, f"pyproject.toml says {expected}; {wrong}"

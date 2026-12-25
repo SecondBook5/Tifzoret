@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![Snakemake](https://img.shields.io/badge/snakemake-%E2%89%A58-039475.svg)
-![Version](https://img.shields.io/badge/version-0.2.1-blue.svg)
+![Version](https://img.shields.io/badge/version-0.2.2-blue.svg)
 ![Reproducibility](https://img.shields.io/badge/conda%20envs-pinned%20locks-8A2BE2.svg)
 [![CI](https://github.com/SecondBook5/Tifzoret/actions/workflows/ci.yml/badge.svg)](https://github.com/SecondBook5/Tifzoret/actions/workflows/ci.yml)
 [![Container](https://github.com/SecondBook5/Tifzoret/actions/workflows/container.yml/badge.svg)](https://github.com/SecondBook5/Tifzoret/actions/workflows/container.yml)
@@ -129,8 +129,8 @@ To reproduce a published analysis, clone the release it names. To develop
 against the engine, clone the default branch instead.
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/SecondBook5/Tifzoret.git tifzoret-v0.2.1
-cd tifzoret-v0.2.1
+git clone --branch v0.2.2 --depth 1 https://github.com/SecondBook5/Tifzoret.git tifzoret-v0.2.2
+cd tifzoret-v0.2.2
 python -m pip install -e '.[workflow]'
 tifzoret init my-study --input counts
 tifzoret validate my-study/project.yaml
