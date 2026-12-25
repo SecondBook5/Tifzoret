@@ -113,3 +113,24 @@ def test_r_scripts_parse():
     assert (scripts / "03_differential" / "estimand.R").is_file()
     assert (scripts / "03_differential" / "term_test.R").is_file()
     assert (scripts / "04_enrichment" / "pathways.R").is_file()
+
+
+def test_stage_index_lists_every_workflow_script() -> None:
+    """The stage index must name every script in the workflow's phase directories.
+
+    `01_inputs/import_rsem.R` sat in the tree, was run by `core.smk` whenever a
+    study entered as RSEM, and appeared nowhere in `docs/engine-map.md`. Three
+    places then disagreed about how many stages there are, because each was
+    counted by hand at a different time. A reader auditing the engine works from
+    that index, so a stage missing from it is a stage they do not know ran.
+    """
+    root = Path(__file__).resolve().parents[1]
+    scripts = {
+        f"{path.parent.name}/{path.name}"
+        for path in (root / "src/tifzoret/workflow/scripts").glob("*/*")
+        if path.suffix in {".py", ".R"}
+    }
+    assert scripts, "no workflow scripts found; the layout moved"
+    index = (root / "docs/engine-map.md").read_text(encoding="utf-8")
+    missing = sorted(name for name in scripts if name not in index)
+    assert not missing, f"stages absent from docs/engine-map.md: {missing}"
