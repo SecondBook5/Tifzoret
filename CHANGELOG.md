@@ -7,6 +7,22 @@
 These change numbers or figures produced by earlier versions. A study whose
 results came from 0.1.1 should be re-run before any of them is quoted.
 
+- **STRING enrichment, and the release it came from.** Queries went to
+  `https://string-db.org/api/tsv`, which always serves whatever STRING is
+  current, and the receipt took its release from an `X-STRING-Version` header
+  that STRING does not send on its data endpoints. Every receipt ever written
+  therefore recorded the placeholder the lookup fell back to, which reads as
+  though a release had been reported. Two runs of one study months apart were
+  indistinguishable in the record while their enrichment differed, because STRING
+  had moved between them: re-running this project's bulk study against STRING
+  12.5 reproduced every other result byte for byte and changed the STRING
+  enrichment tables, the three STRING figures and the GRN summary. The provider
+  now asks the version endpoint, queries the address that serves only that
+  release, keys the cache by it, and records it. A plain re-run reads the release
+  its results were built with; `refresh` is what moves it, and an offline run
+  needs that release cached like any other snapshot. **Any STRING result produced
+  before this should be regenerated, and its release recorded, before it is
+  quoted.**
 - **Deconvolution fills.** A signature with more than eight cell types wrapped
   round the Okabe-Ito palette with a plain modulo, so the ninth, tenth and
   eleventh cell types were drawn in exactly the colours of the first three, in
@@ -80,8 +96,8 @@ results came from 0.1.1 should be re-run before any of them is quoted.
   existed on another installation. A study now records the profile it was
   attached with, and the recompute job and evidence routes read that profile. An
   import of the old module name must become `tifzoret.contrast_audit`.
-- The project-agnostic scan covers `.github/` as well as `src/`, `docs/`,
-  `tests/` and the root metadata.
+- The project-agnostic scan covers `.github/` and the container definitions as
+  well as `src/`, `docs/`, `tests/` and the root metadata.
 - The packaging test asserts sixteen classes of shipped asset, installs the
   wheel and resolves its resources, and builds from a pristine export of the
   tracked tree so a stale `build/` cannot make it pass.
