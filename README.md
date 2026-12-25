@@ -93,15 +93,25 @@ manifest. Nodes below are the workflow rules — per-contrast names drop their s
 
 <sub>Regenerate with `python docs/render_dag.py` (needs Graphviz `dot`). The picture is a curated view; a drift guard in that script aborts the render unless every workflow rule is accounted for by a node.</sub>
 
-**Profile tiers** — each is a superset of the one before:
-🟦 `standard` (QC · DE · pathways · ontology) · 🟩 `publication` adds composition,
-regulators, networks, GRN, hypotheses, and figure assembly · 🟧 `full` adds the
-exploratory advanced modules. ⬜ input, resource, and provenance rules run in
-every profile. Dashed/conditional rules (`study_batch`, `contrast_de_confirm`,
-`contrast_omnibus`, `contrast_spia`, deconvolution) activate only when their
-trigger data or flags are present. Full stage-by-stage detail is in
-[architecture.md](docs/architecture.md); the ordered stage index with scientific
-motivation for each of the 35 scripts is in [engine-map.md](docs/engine-map.md).
+Each node's colour is the profile that first turns it on, and each profile is a
+superset of the one before. [What a profile includes](#what-a-profile-includes)
+lists the modules.
+
+| Colour | Turned on by |
+| --- | --- |
+| Grey | Input, resource and provenance rules, which run under every profile |
+| Blue | `standard` |
+| Green | `publication` |
+| Amber | `full` |
+
+A dashed node is a rule that waits on data or a flag rather than on a profile:
+`study_batch`, `contrast_de_confirm`, `contrast_omnibus`, `contrast_spia` and
+deconvolution run only when their trigger is present, so a profile that includes
+them can still produce nothing from them.
+
+Full stage-by-stage detail is in [architecture.md](docs/architecture.md); the
+ordered stage index, with the scientific motivation for every stage, is in
+[engine-map.md](docs/engine-map.md).
 
 ## Install and start
 
