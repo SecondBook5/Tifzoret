@@ -2,13 +2,29 @@
 
 ## Receive a core delivery
 
-Open **Studies**, choose **New study**, then **Choose folder** to select the delivery from your core, including its subfolders. **Choose files** adds individual files to the same selection. You can add a count matrix, BAMs with optional BAI or CSI indexes, or both, plus one optional sample sheet. You can choose more folders or files before uploading.
+Receiving a delivery is four steps in the browser.
 
-Review the detected tables. Choose **Count matrix**, **Sample sheet**, or **Skip file** for each. Unrecognized table names start on **Skip file**. Expand the BAM list to include or exclude individual alignments and indexes. The folder picker skips hidden entries and unrelated file types. Confirm or enter the study name and select **Create study and upload**. When adding files to an existing study, name the delivery and select **Upload files**. **Workspace tools → File receipts** lists completed and interrupted deliveries. Each receipt shows relative paths, file types, exact sizes and transfer status.
+1. Open **Studies**, choose **New study**, then **Choose folder** to select the
+   delivery from your core, including its subfolders. **Choose files** adds
+   individual files to the same selection. A delivery may be a count matrix,
+   BAMs with optional BAI or CSI indexes, or both, plus one optional sample
+   sheet. Add more folders or files before uploading.
+2. Review the detected tables and choose **Count matrix**, **Sample sheet** or
+   **Skip file** for each. A table whose name is not recognized starts on
+   **Skip file**, so nothing is imported by guess. Expand the BAM list to
+   include or exclude individual alignments and indexes. The folder picker
+   skips hidden entries and unrelated file types.
+3. Confirm or enter the study name and select **Create study and upload**. When
+   adding files to a study that already exists, name the delivery and select
+   **Upload files** instead.
+4. On the completed receipt, select **Open study**.
+
+**Workspace tools → File receipts** lists completed and interrupted deliveries.
+Each receipt shows relative paths, file types, exact sizes and transfer status.
 
 For a large transfer, **Pause upload** stops after the current chunk. After closing the browser or losing the connection, reopen the receipt, reselect the original folders or unfinished files and choose **Resume upload**. Choosing the original folder preserves the identity of files with identical names in different subfolders. The browser checks previously received chunks against the selected file before sending the remainder.
 
-On the completed receipt, select **Open study**. Expand **Files and analyses** to attach a complementary delivery already in the workspace or to upload more files to this study. SQLite records the association and the original bytes stay with each receipt. Choose **Verify and link** to reuse an existing analysis. Tifzoret checks the count table and the original sample annotations against its saved inputs. An analysis without the necessary input files can still be opened independently under **Saved analyses**.
+Expand **Files and analyses** in an open study to attach a complementary delivery already in the workspace or to upload more files to this study. SQLite records the association and the original bytes stay with each receipt. Choose **Verify and link** to reuse an existing analysis. Tifzoret checks the count table and the original sample annotations against its saved inputs. An analysis without the necessary input files can still be opened independently under **Saved analyses**.
 
 Select a group count in **Study design** to see its sample IDs. Select a title under **Study questions** to see the exact groups in that saved contrast, its direction, and its genetics verdict. **Explore gene expression** and **View audit evidence** keep that contrast selected. Membership comes from the run’s saved samples and its factor levels or nonzero model-cell weights. Missing membership or audit evidence is shown explicitly. A study may install a `study-guide.json` under its run ID to supply group labels and question wording. Optional guides supply wording only; the audit record supplies the verdict.
 
