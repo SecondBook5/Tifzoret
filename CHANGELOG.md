@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.3 (2026-12-26)
+
+Documentation only; no engine behaviour changed.
+
+### Strict mode described by what it blocks
+
+- The schema comment and `docs/configuration.md` both said a strict run "fails at
+  the terminal manifest step if any stage recorded a warning". It fails only on a
+  degradation-severity warning; standing scientific caveats are recorded and never
+  block, because failing on them would make strict mode unusable on a real study.
+- The wrong description had a cost. A study whose clean run emits seven caveats
+  reads that sentence and concludes the gate would fail the run, so the setting
+  that exists to protect a publication build stays off.
+
+### The shrinkage convergence check was undocumented
+
+- The engine tests every FDR-significant gene for a shrunken effect lying outside
+  the unshrunk 95% interval, writes `shrinkage_outside_ci` in `de_results.tsv` and
+  reports the count as a caveat. `docs/methods.md` explained none of it, so a
+  reader met the column and the warning with nothing to interpret them by.
+- Now records what the failure means, that only FDR-significant genes are judged,
+  and which results it reaches: significance comes from the unshrunk Wald test and
+  over-representation foregrounds from `log2_fold_change_raw`, so what moves is the
+  displayed effect alone.
+
 ## 0.2.2 (2026-12-25)
 
 Documentation only; no engine behaviour changed.
