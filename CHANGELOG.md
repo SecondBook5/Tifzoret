@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0 (2026-12-26)
+
+### Mediation fits one model per outcome pathway
+
+`analysis.settings.mediation.outcome_pathways` is a list in the schema, and the
+stage averaged every entry of it into one composite outcome with `rowMeans` and
+fitted a single model. A configuration naming six pathways looked like six
+questions and got one answer about their mean. Because a mean cancels pathways
+moving in opposite directions, the cancellation was itself reported as a result:
+on a real ten-sample study the composite returned an indirect effect of +0.354
+against a direct effect of -0.630, so a proportion mediated of -1.19 -- not a
+quantity anyone can report, and the stage emitted it with a warning rather than
+a refusal.
+
+Each pathway is now fitted on its own. On that same study the six separate fits
+disagree in exactly the way the mean had hidden: myogenesis is mediated (indirect
+p=0.0002, direct effect not significant, proportion mediated 0.73) while the
+interferon-alpha response is not (indirect p=0.67, direct effect p=0.033). Those
+are opposite conclusions, and averaging them produced neither.
+
+- Both models are refitted per pathway and the seed is set before every fit, so
+  adding a pathway to the list leaves the others byte-identical. Seeding once and
+  looping makes a pathway's estimate depend on its position; that is now a test.
+- P values are per pathway and are not adjusted across them, because the pathways
+  are pre-specified rather than screened. The run records how many were fitted and
+  says that declaring the primary test is the study's call.
+
+### Breaking: mediation output shape
+
+- `mediation_summary.json` carries `outcomes_fitted` and a `results` list with one
+  entry per pathway, in place of the flat per-effect fields. The `outcome_pathways`
+  field, which joined the names with semicolons, is gone.
+- `mediation_results.tsv` has one row per pathway and an `outcome_pathway` column.
+- `mediation_inputs.tsv` no longer carries the composite `outcome` column; the
+  per-pathway score columns were always there.
+- `mediation_power.tsv` reports the mediator and every outcome pathway, with a
+  `role` column, where it used to report the mediator and the composite.
+- `power.py` requires `--project-config`, which the rule now passes, because the
+  pathway names come from the configuration rather than from a composite column.
+
 ## 0.2.3 (2026-12-26)
 
 Documentation only; no engine behaviour changed.
