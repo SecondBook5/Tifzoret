@@ -5,7 +5,7 @@
 # │ WHY:       Estimates per-group N needed for 80% power on mediator and outcome
 # │            components from observed standardized effects
 # │ HOW:       Normal-approximation planning estimate (Z_α/2 + Z_β)² / effect²
-# │ INPUTS:    advanced/mediation/tables/mediation_inputs.tsv
+# │ INPUTS:    advanced/mediation/tables/mediation_inputs.tsv, config (outcome pathways)
 # │ PRODUCES:  advanced/mediation_power/tables/mediation_power.tsv + summary JSON
 # │ CALLED BY: rule contrast_mediation_power (workflow/rules/advanced.smk)
 # │ ENV:       workflow/envs/core.yaml
@@ -17,28 +17,45 @@ import argparse
 import csv
 import json
 import math
+import sys
 from pathlib import Path
 from statistics import NormalDist
 
+SOURCE_ROOT = Path(__file__).resolve().parents[4]
+if str(SOURCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(SOURCE_ROOT))
+
+from tifzoret.config import load_project  # noqa: E402
+
 
 def main():
-    """Estimate the per-group sample size for 80% power for the mediator and
-    outcome components: compute each component's standardized effect between the
+    """Estimate the per-group sample size for 80% power for the mediator and for
+    every outcome pathway: compute each component's standardized effect between the
     two treatment groups by a normal approximation, then write the power table
-    and its summary JSON."""
+    and its summary JSON.
+
+    The outcome pathways are read from the project configuration rather than from a
+    column of the inputs table, because the mediation stage fits one model per
+    pathway and writes no composite outcome column to stand in for them."""
     p = argparse.ArgumentParser()
+    p.add_argument("--project-config", required=True)
     p.add_argument("--inputs", required=True)
     p.add_argument("--outdir", required=True)
     a = p.parse_args()
     rows = list(csv.DictReader(Path(a.inputs).open(), delimiter="\t"))
+    project = load_project(a.project_config)
+    settings = (project.config.get("analysis", {}).get("settings", {}) or {}).get("mediation", {}) or {}
+    components = [("mediator", "mediator")] + [
+        (str(pathway), "outcome") for pathway in (settings.get("outcome_pathways") or [])
+    ]
     out = Path(a.outdir)
     (out / "tables").mkdir(parents=True, exist_ok=True)
     result = []
-    for outcome in ("mediator", "outcome"):
+    for column, role in components:
         groups = {0: [], 1: []}
         for row in rows:
             try:
-                groups[int(float(row["treatment"]))].append(float(row[outcome]))
+                groups[int(float(row["treatment"]))].append(float(row[column]))
             except (ValueError, KeyError):
                 pass
         if all(groups.values()):
@@ -54,9 +71,14 @@ def main():
                 else None
             )
             result.append(
-                {"component": outcome, "standardized_effect": effect, "estimated_n_per_group_80_percent_power": needed}
+                {
+                    "component": column,
+                    "role": role,
+                    "standardized_effect": effect,
+                    "estimated_n_per_group_80_percent_power": needed,
+                }
             )
-    fields = ["component", "standardized_effect", "estimated_n_per_group_80_percent_power"]
+    fields = ["component", "role", "standardized_effect", "estimated_n_per_group_80_percent_power"]
     with (out / "tables/mediation_power.tsv").open("w", newline="") as h:
         w = csv.DictWriter(h, fieldnames=fields, delimiter="\t", lineterminator="\n")
         w.writeheader()
