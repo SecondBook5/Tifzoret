@@ -262,6 +262,9 @@ properties:
             additionalProperties: false
             properties:
               mediator_pathway: {type: string, minLength: 1}
+              # Each entry is fitted as its own model, so this list is a list of
+              # questions, not one question about their mean. The P values are per
+              # pathway and unadjusted across them; declare the primary test.
               outcome_pathways:
                 type: array
                 minItems: 1

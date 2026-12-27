@@ -104,7 +104,7 @@ Causal mediation analysis and power estimation.
 | Stage | What | Why | Rule | Env |
 |-------|------|-----|------|-----|
 | [08_causal/mediation.R](../src/tifzoret/workflow/scripts/08_causal/mediation.R) | Causal mediation analysis (pathway scores as mediators) | Tests whether a mediator pathway accounts for treatment effect on outcome; decomposes total effect into direct + indirect | `contrast_mediation` (advanced.smk) | r.yaml |
-| [08_causal/power.py](../src/tifzoret/workflow/scripts/08_causal/power.py) | Mediation power analysis (sample-size requirements) | Estimates per-group N needed for 80% power on mediator and outcome effects; informs future study design | `contrast_mediation_power` (advanced.smk) | core.yaml |
+| [08_causal/power.py](../src/tifzoret/workflow/scripts/08_causal/power.py) | Mediation power analysis (sample-size requirements) | Estimates per-group N needed for 80% power on the mediator and on each outcome pathway; informs future study design | `contrast_mediation_power` (advanced.smk) | core.yaml |
 
 ### Phase 09: Synthesis
 

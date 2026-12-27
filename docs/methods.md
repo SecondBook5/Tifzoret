@@ -166,6 +166,17 @@ per-module robustness scalar, and the negative-curvature inter-module bridge
 genes that bottleneck the network. Every small-sample caveat is written as a
 machine-readable warning and surfaced in the report and the release manifest.
 
+Mediation fits one model per entry of `outcome_pathways`, never a composite. Each
+pathway is its own question -- whether the mediator accounts for the treatment's
+effect on that pathway -- and averaging several into one outcome lets pathways
+moving in opposite directions cancel, which surfaces as a proportion mediated
+outside [0, 1] that still reads as an estimate. The mediator and outcome models are
+both refitted per pathway and the seed is set before each fit, so adding a pathway
+to the list leaves every other pathway's estimate unchanged. The P values are per
+pathway and are not adjusted across them: the pathways are pre-specified rather
+than screened, so which one is the primary test is the study's declaration to make,
+and the run records how many were fitted.
+
 ## Reproducibility and provenance
 
 Every run records random seeds, provider snapshots, and the resolved
