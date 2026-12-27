@@ -209,9 +209,12 @@ execution:
 takes a degraded or fallback path — for example scoring regulator activity with
 the deterministic proxy when VIPER is absent — records a warning and continues,
 byte-identical to the historical engine. In strict mode any such degradation is a
-hard failure, and the run additionally fails at the terminal manifest step if any
-stage recorded a warning, so a publication run cannot silently emit a degraded
-result. This is orthogonal to `analysis.profile`, which only selects which
+hard failure, and the terminal manifest step fails the run if a stage recorded a
+degradation-severity warning, so a publication run cannot silently emit a
+degraded result. Standing scientific caveats — the interpretation notes every
+clean run emits, such as "STRING edges are associations, not causal edges" — are
+recorded in the manifest and never block, so strict mode is usable on a real
+study. This is orthogonal to `analysis.profile`, which only selects which
 modules run.
 
 ## Resources

@@ -64,10 +64,12 @@ properties:
       # Strict (publication) execution mode. Default false => lenient: a degraded or
       # fallback path (e.g. a non-VIPER regulator-activity proxy when VIPER is
       # absent) records a warning and continues, byte-identical to the historical
-      # engine. When true, any such degradation is a hard failure, and the run also
-      # fails at the terminal manifest step if any stage recorded a warning -- so a
-      # publication run cannot silently emit a degraded result. Distinct from
-      # analysis.profile, which only selects which modules run.
+      # engine. When true, any such degradation is a hard failure, and the terminal
+      # manifest step fails the run if a stage recorded a degradation-severity
+      # warning -- so a publication run cannot silently emit a degraded result.
+      # Standing scientific caveats (the interpretation notes every clean run
+      # emits) are recorded and never block. Distinct from analysis.profile, which
+      # only selects which modules run.
       strict: {type: boolean, default: false}
   inputs:
     oneOf:
