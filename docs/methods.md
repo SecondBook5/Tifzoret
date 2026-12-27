@@ -55,6 +55,25 @@ and FDR-significant genes are split into a five-class scheme
 (`significant_up`, `significant_down`, `padj_only`, `lfc_only`,
 `not_significant`) by the configured FDR and |log2FC| thresholds.
 
+Shrinkage can fail on an individual gene. When the shrunken effect falls outside
+the unshrunk 95% interval, the optimiser did not converge for that gene: the
+reported effect is not a shrunken version of the measured one, so an effect-size
+threshold or a direction read from it describes the optimiser rather than the
+data. The FDR-significant genes are tested for this and flagged in
+`shrinkage_outside_ci` (`de_results.tsv`); a non-significant gene is meant to be
+shrunk hard, so a large pull is not evidence of failure there. The count is
+reported as a caveat in `de_summary.json`, and the unshrunk estimate stays in
+`log2_fold_change_raw` beside its interval (`ci_low`, `ci_high`), so affected
+genes can be read off without re-running.
+
+Two things are deliberately insulated from this. Significance comes from the
+unshrunk Wald test, which is why such a gene can be FDR-significant while its
+displayed effect sits near zero. Over-representation foregrounds are selected on
+`log2_fold_change_raw` rather than the displayed effect, because that is the
+quantity the test inferred; enrichment results therefore do not move when an
+optimiser fails. What the failure does reach is the displayed effect itself —
+a volcano or MA position, and any threshold applied to it.
+
 Any pairwise estimand can be independently confirmed with an edgeR
 quasi-likelihood fit whose fold changes are reported next to the DESeq2 result.
 When several pairwise estimands are declared, a cross-contrast **consensus** step
