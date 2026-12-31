@@ -199,7 +199,14 @@ def main() -> None:
                 "statement": claim["statement"],
                 "expected_direction": claim["expected_direction"],
                 "evidence_lines": len(rows),
-                "measured": sum(row["support"] != "unmeasured" for row in rows),
+                # A row the scorer cannot evaluate was measured in the data but
+                # not measured against the hypothesis. Counting it here reported
+                # an unscoreable claim as 0 supporting / 0 conflicting, which
+                # reads as a null result rather than as no verdict at all.
+                "measured": sum(
+                    row["support"] not in ("unmeasured", "not_directional") for row in rows
+                ),
+                "not_scored": sum(row["support"] == "not_directional" for row in rows),
                 "significant": sum(
                     row["fdr"] is not None and row["fdr"] < project.config["figures"]["de"]["fdr"] for row in rows
                 ),
@@ -213,6 +220,7 @@ def main() -> None:
         "expected_direction",
         "evidence_lines",
         "measured",
+        "not_scored",
         "significant",
         "supporting",
         "conflicting",
@@ -229,11 +237,11 @@ def main() -> None:
         encoding="utf-8",
     )
     rows_html = "".join(
-        f"<tr><td>{h(row['hypothesis_id'])}</td><td>{h(row['statement'])}</td><td>{row['supporting']}</td><td>{row['conflicting']}</td><td>{row['significant']}</td></tr>"
+        f"<tr><td>{h(row['hypothesis_id'])}</td><td>{h(row['statement'])}</td><td>{row['supporting']}</td><td>{row['conflicting']}</td><td>{row['not_scored']}</td><td>{row['significant']}</td></tr>"
         for row in summaries
     )
     (outdir / "hypotheses_report.html").write_text(
-        f"<!doctype html><html><head><meta charset='utf-8'><title>Hypothesis evidence</title></head><body><h1>Hypothesis evidence: {h(args.contrast_id)}</h1><p>Positive effects are numerator minus denominator.</p><table><tr><th>Claim</th><th>Statement</th><th>Supporting</th><th>Conflicting</th><th>Significant</th></tr>{rows_html}</table><p>{h(warnings[0])}</p></body></html>",
+        f"<!doctype html><html><head><meta charset='utf-8'><title>Hypothesis evidence</title></head><body><h1>Hypothesis evidence: {h(args.contrast_id)}</h1><p>Positive effects are numerator minus denominator.</p><table><tr><th>Claim</th><th>Statement</th><th>Supporting</th><th>Conflicting</th><th>Not scored</th><th>Significant</th></tr>{rows_html}</table><p>{h(warnings[0])}</p></body></html>",
         encoding="utf-8",
     )
 
